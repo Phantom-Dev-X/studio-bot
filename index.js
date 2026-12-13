@@ -1,33 +1,29 @@
-import makeWASocket, { useMultiFileAuthState } from '@whiskeysockets/baileys'
+import { promptPhoneNumber } from './src/cli/prompt.js'
+import { startSession } from './src/sessions/sessionManager.js'
 
-async function startBot() {
-    // Load saved login details, or prepare a folder for new ones.
-    const { state, saveCreds } = await useMultiFileAuthState('auth_info')
+async function main() {
+    const sessionId = process.env.TEST_SESSION_ID
 
-    // Create the connection to WhatsApp.
-    const socket = makeWASocket({
-        auth: state,
-    })
+    if (!sessionId) {
+        throw new Error('TEST_SESSION_ID is missing from .env')
+    }
 
-    // Save updated login details whenever WhatsApp changes them.
-    socket.ev.on('creds.update', saveCreds)
+    const phoneNumber = await promptPhoneNumber()
 
-    // Listen for changes to the connection.
-    socket.ev.on('connection.update', (update) => {
-        const { connection, qr } = update
+    await startSession(sessionId, {
+        phoneNumber,
 
-        if (qr) {
-            console.log('WhatsApp sent us a QR code! We will set up login next.')
-        }
+        onCode: (code) => {
+            console.log('Enter this pairing code in WhatsApp:', code)
+        },
 
-        if (connection === 'open') {
-            console.log('Bot connected to WhatsApp!')
-        }
-
-        if (connection === 'close') {
-            console.log('Connection closed.')
-        }
+        onError: () => {
+            console.error('Could not request a pairing code.')
+        },
     })
 }
 
-startBot().catch(console.error)
+main().catch((error) => {
+    console.error('Could not start the test session:', error.message)
+    process.exitCode = 1
+})
