@@ -14,7 +14,7 @@ const message = {
         fromMe: false,
     },
     message: {
-        conversation: 'Hello bot!',
+        conversation: '.hello',
     },
 }
 

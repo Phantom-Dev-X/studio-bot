@@ -1,27 +1,5 @@
-import { handleMessage } from '../messages/messageHandler.js'
+import { getMessageText, handleMessage } from '../messages/messageHandler.js'
 import { classifyDisconnect } from './disconnect.js'
-
-// Only display message text when explicitly enabled for a private debugging session.
-function getText(message) {
-    let content = message.message
-    for (let depth = 0; depth < 4 && content; depth++) {
-        const nested = content.ephemeralMessage?.message
-            ?? content.viewOnceMessage?.message
-            ?? content.viewOnceMessageV2?.message
-            ?? content.viewOnceMessageV2Extension?.message
-            ?? content.documentWithCaptionMessage?.message
-        if (!nested) break
-        content = nested
-    }
-
-    const text = content?.conversation
-        ?? content?.extendedTextMessage?.text
-        ?? content?.imageMessage?.caption
-        ?? content?.videoMessage?.caption
-        ?? content?.documentMessage?.caption
-
-    return typeof text === 'string' ? text.slice(0, 160) : undefined
-}
 
 function describeMessage(message, type, sequence) {
     const chatId = message.key?.remoteJid
@@ -40,8 +18,8 @@ function describeMessage(message, type, sequence) {
     }
 
     if (process.env.DEBUG_MESSAGE_TEXT === 'true') {
-        const text = getText(message)
-        if (text !== undefined) details.text = text
+        const text = getMessageText(message)
+        if (text !== undefined) details.text = text.slice(0, 160)
     }
 
     return details
@@ -102,20 +80,60 @@ export function attachSessionEvents(socket, session) {
     })
 
     let messageSequence = 0
+    const listeningSince = Date.now()
+    const seenMessageIds = new Set()
+    const maxSeenMessages = 5000
 
     socket.ev.on('messages.upsert', ({ type, messages }) => {
         for (const message of messages) {
             const sequence = ++messageSequence
             const details = describeMessage(message, type, sequence)
 
-            if (type !== 'notify') {
-                logMessage(details, { outcome: 'ignored', reason: 'not-notify' })
+            if (type !== 'notify' && type !== 'append') {
+                logMessage(details, { outcome: 'ignored', reason: 'unsupported-event-type' })
                 continue
             }
 
             if (saveFailed) {
                 logMessage(details, { outcome: 'ignored', reason: 'credential-save-failed' })
                 continue
+            }
+
+            if (type === 'append') {
+                // Appended events can contain old history. Only consider messages
+                // timestamped near the current running session, not old history.
+                const rawTimestamp = message.messageTimestamp
+                const seconds = typeof rawTimestamp?.toNumber === 'function'
+                    ? rawTimestamp.toNumber()
+                    : Number(rawTimestamp)
+                const timestampMs = seconds * 1000
+                const now = Date.now()
+
+                if (!Number.isFinite(timestampMs) || timestampMs < listeningSince - 1000 || timestampMs > now + 10000) {
+                    logMessage(details, { outcome: 'ignored', reason: 'append-not-current' })
+                    continue
+                }
+            }
+
+            const text = getMessageText(message)
+            if (text?.startsWith('.')) {
+                const id = message.key?.id
+                const chatId = message.key?.remoteJid
+                if (!id || !chatId) {
+                    logMessage(details, { outcome: 'ignored', reason: 'missing-message-id' })
+                    continue
+                }
+
+                // In-memory deduplication covers duplicates while this socket lives.
+                const identity = JSON.stringify([chatId, id, message.key?.participant ?? '', message.key?.fromMe ?? false])
+                if (seenMessageIds.has(identity)) {
+                    logMessage(details, { outcome: 'ignored', reason: 'duplicate' })
+                    continue
+                }
+                seenMessageIds.add(identity)
+                if (seenMessageIds.size > maxSeenMessages) {
+                    seenMessageIds.delete(seenMessageIds.values().next().value)
+                }
             }
 
             // Log that a reply is being considered before the async send starts.
