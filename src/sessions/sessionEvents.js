@@ -1,4 +1,5 @@
 import { handleMessage } from '../messages/messageHandler.js'
+import { classifyDisconnect } from './disconnect.js'
 
 export function attachSessionEvents(socket, session) {
     let saveQueue = Promise.resolve()
@@ -16,6 +17,11 @@ export function attachSessionEvents(socket, session) {
                 saveFailed = true
                 session.status = 'auth-error'
                 console.error('Could not save session credentials.')
+                Promise.resolve()
+                    .then(() => socket.end(new Error('Credential persistence failed')))
+                    .catch(() => {
+                        console.error('Could not stop the socket after the save failure.')
+                    })
             }
         })
     })
@@ -35,6 +41,7 @@ export function attachSessionEvents(socket, session) {
             const reason = update.lastDisconnect?.error?.output?.statusCode
 
             session.disconnectReason = reason ?? null
+            session.disconnectKind = classifyDisconnect(session.disconnectReason)
 
             if (!saveFailed) {
                 session.status = 'disconnected'
@@ -45,6 +52,27 @@ export function attachSessionEvents(socket, session) {
     })
 
     socket.ev.on('messages.upsert', ({ type, messages }) => {
+        console.log('Message event:', {
+            type,
+            messages: messages.map((message) => {
+                const chatId = message.key?.remoteJid
+
+                return {
+                    fromMe: message.key?.fromMe ?? null,
+                    hasContent: Boolean(message.message),
+                    chatType: chatId?.endsWith('@g.us')
+                        ? 'group'
+                        : chatId?.endsWith('@s.whatsapp.net') || chatId?.endsWith('@lid')
+                            ? 'individual'
+                            : 'other',
+                }
+            }),
+        })
+        console.log('Message event:', {
+            type,
+            count: messages.length,
+            fromMe: messages.map((message) => message.key?.fromMe ?? null),
+        })
         if (type !== 'notify' || saveFailed) {
             return
         }
