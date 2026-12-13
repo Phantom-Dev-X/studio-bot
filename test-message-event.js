@@ -21,11 +21,10 @@ attachSessionEvents(socket, session)
 const message = {
     key: {
         remoteJid: '1234567890@s.whatsapp.net',
-        id: 'test-message-1',
         fromMe: false,
     },
     message: {
-        conversation: '.hello',
+        conversation: 'Hello bot!',
     },
 }
 
