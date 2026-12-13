@@ -1,25 +1,26 @@
 export async function handleMessage(socket, message) {
     const chatId = message.key?.remoteJid
 
-    // Ignore messages without a usable chat ID or message content.
     if (!chatId || !message.message) {
-        return
+        return { outcome: 'ignored', reason: 'missing-chat-or-content' }
     }
 
-    // Don't reply to messages sent by the bot's own account.
     if (message.key.fromMe) {
-        return
+        return { outcome: 'ignored', reason: 'sent-by-linked-account' }
     }
 
-    // For our first test, respond only to individual chats.
     const isIndividualChat =
         chatId.endsWith('@s.whatsapp.net') || chatId.endsWith('@lid')
 
     if (!isIndividualChat) {
-        return
+        return { outcome: 'ignored', reason: 'not-an-individual-chat' }
     }
 
     await socket.sendMessage(chatId, {
         text: 'Hey! I received your message.',
     })
+
+    // A resolved send means Baileys accepted the send call, not that the
+    // recipient has received or read the message.
+    return { outcome: 'send-accepted' }
 }
