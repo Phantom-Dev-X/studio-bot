@@ -27,6 +27,7 @@ export function attachSessionEvents(socket, session) {
     })
 
     socket.ev.on('connection.update', (update) => {
+
         const { connection } = update
 
         if (connection === 'open') {
@@ -52,6 +53,8 @@ export function attachSessionEvents(socket, session) {
     })
 
     socket.ev.on('messages.upsert', ({ type, messages }) => {
+
+        const now = Date.now()
         if (type !== 'notify' || saveFailed) {
             return
         }
@@ -59,7 +62,8 @@ export function attachSessionEvents(socket, session) {
 
         for (const message of messages) {
 
-            handleMessage(socket, message).catch(() => {
+
+            handleMessage(socket, message, now).catch(() => {
                 console.error('Could not handle an incoming message.')
             })
         }
