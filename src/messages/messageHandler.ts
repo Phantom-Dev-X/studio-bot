@@ -16,9 +16,9 @@ export async function handleMessage(socket: any, message: any) {
         return
     }
     console.log(text)
-    console.log(message)
+    let reply = "hello responded to msgs strting with a dot"
     if (text?.startsWith('.')) {
-        await sendMessage({ chatId, text, socket, BOT_MARKER })
+        await sendMessage({ chatId, reply, socket, BOT_MARKER })
     }
 
 }
