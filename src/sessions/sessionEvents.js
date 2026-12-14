@@ -1,4 +1,4 @@
-import { handleMessage } from '../messages/messageHandler.js'
+import { handleMessage } from '../messages/messageHandler.ts'
 import { classifyDisconnect } from './disconnect.js'
 
 export function attachSessionEvents(socket, session) {
@@ -56,7 +56,9 @@ export function attachSessionEvents(socket, session) {
             return
         }
 
+
         for (const message of messages) {
+
             handleMessage(socket, message).catch(() => {
                 console.error('Could not handle an incoming message.')
             })
