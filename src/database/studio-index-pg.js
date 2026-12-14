@@ -14,7 +14,7 @@ const databaseCertificate = readFileSync(
 )
 
 export const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: process.env.STUDIO_INDEX_DATABASE_URL,
     max: 5,
 
     ssl: {
