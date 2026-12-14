@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
-import { attachPairingListener } from './src/sessions/pairing.js'
+import { attachPairingListener } from '../src/sessions/pairing.js'
 
 let requests = 0
 

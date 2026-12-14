@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { pool } from './src/database/db.js'
-import { encrypt, decrypt } from './src/sessions/encryption.js'
+import { pool } from '../src/database/db.js'
+import { encrypt, decrypt } from '../src/sessions/encryption.js'
 
 const sessionId = randomUUID()
 const original = 'This is a test session'

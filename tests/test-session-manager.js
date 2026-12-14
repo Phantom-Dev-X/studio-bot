@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
-import { pool } from './src/database/db.js'
+import { pool } from '../src/database/db.js'
 import {
     prepareSession,
     getSession,
     removeSession,
-} from './src/sessions/sessionManager.js'
+} from '../src/sessions/sessionManager.js'
 
 const sessionId = randomUUID()
 

@@ -2,13 +2,13 @@ import { randomUUID } from 'node:crypto'
 import { EventEmitter } from 'node:events'
 import { BufferJSON } from '@whiskeysockets/baileys'
 
-import { pool } from './src/database/db.js'
-import { loadCreds } from './src/sessions/authState.js'
+import { pool } from '../src/database/db.js'
+import { loadCreds } from '../src/sessions/authState.js'
 import {
     prepareSession,
     removeSession,
-} from './src/sessions/sessionManager.js'
-import { attachSessionEvents } from './src/sessions/sessionEvents.js'
+} from '../src/sessions/sessionManager.js'
+import { attachSessionEvents } from '../src/sessions/sessionEvents.js'
 
 const sessionId = `test-${randomUUID()}`
 

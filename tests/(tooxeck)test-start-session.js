@@ -19,7 +19,7 @@ const fakeSocket = {
 }
 
 let receiveCode
-let reportError
+let reportErrory
 
 const codeReceived = new Promise((resolve, reject) => {
     receiveCode = resolve

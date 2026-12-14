@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events'
-import { attachSessionEvents } from './src/sessions/sessionEvents.js'
+import { attachSessionEvents } from '../src/sessions/sessionEvents.js'
 
 // A pretend socket for testing.
 const socket = {

@@ -52,27 +52,6 @@ export function attachSessionEvents(socket, session) {
     })
 
     socket.ev.on('messages.upsert', ({ type, messages }) => {
-        console.log('Message event:', {
-            type,
-            messages: messages.map((message) => {
-                const chatId = message.key?.remoteJid
-
-                return {
-                    fromMe: message.key?.fromMe ?? null,
-                    hasContent: Boolean(message.message),
-                    chatType: chatId?.endsWith('@g.us')
-                        ? 'group'
-                        : chatId?.endsWith('@s.whatsapp.net') || chatId?.endsWith('@lid')
-                            ? 'individual'
-                            : 'other',
-                }
-            }),
-        })
-        console.log('Message event:', {
-            type,
-            count: messages.length,
-            fromMe: messages.map((message) => message.key?.fromMe ?? null),
-        })
         if (type !== 'notify' || saveFailed) {
             return
         }

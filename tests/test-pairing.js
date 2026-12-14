@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { requestPairingCode } from './src/sessions/pairing.js'
+import { requestPairingCode } from '../src/sessions/pairing.js'
 
 const session = {
     auth: {

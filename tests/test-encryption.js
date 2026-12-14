@@ -1,4 +1,4 @@
-import { encrypt, decrypt } from './src/sessions/encryption.js'
+import { encrypt, decrypt } from '../src/sessions/encryption.js'
 
 const original = 'Hello from studio-bot!'
 

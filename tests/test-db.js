@@ -1,4 +1,4 @@
-import { pool } from './src/database/db.js'
+import { pool } from '../src/database/db.js'
 
 try {
     const result = await pool.query('SELECT 1 AS number')

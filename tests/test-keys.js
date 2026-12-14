@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
-import { pool } from './src/database/db.js'
+import { pool } from '../src/database/db.js'
 import {
     createPostgresAuthState,
     getKeys,
     setKeys,
-} from './src/sessions/authState.js'
+} from '../src/sessions/authState.js'
 
 
 async function createUnusedSessionId() {

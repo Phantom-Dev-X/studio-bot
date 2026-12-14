@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { BufferJSON } from '@whiskeysockets/baileys'
-import { pool } from './src/database/db.js'
-import { loadCreds, saveCreds } from './src/sessions/authState.js'
+import { pool } from '../src/database/db.js'
+import { loadCreds, saveCreds } from '../src/sessions/authState.js'
 
 
 const sessionId = randomUUID()

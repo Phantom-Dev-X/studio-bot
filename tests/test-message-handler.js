@@ -1,4 +1,4 @@
-import { handleMessage } from './src/messages/messageHandler.js'
+import { handleMessage } from '../src/messages/messageHandler.js'
 
 const socket = {
     async sendMessage(chatId, content) {
