@@ -33,13 +33,22 @@ try {
 } finally {
     try {
         if (inserted) {
-            await pool.query(
+            // Delete by the unique test id only. The row is 'active' by now, so
+            // filtering on 'pending' here would match nothing and leak the row.
+            const removed = await pool.query(
                 `DELETE FROM bot_private.sessions
                  WHERE session_id = $1
-                   AND authorization_status = 'pending'`,
+                 RETURNING session_id`,
                 [testSessionId],
             )
-            console.log('Temporary test row removed.')
+
+            if (removed.rowCount === 1) {
+                console.log('Temporary test row removed.')
+            } else {
+                console.warn(
+                    `Cleanup removed ${removed.rowCount} rows instead of 1.`,
+                )
+            }
         }
     } finally {
         await pool.end()

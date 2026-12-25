@@ -4,6 +4,7 @@ import type {
     SessionAccess,
     SessionRole,
 } from '../permissions/permission.types.ts'
+import { isKnownPermission } from '../permissions/permission.list.ts'
 import { jidNormalizedUser } from '@whiskeysockets/baileys'
 
 
@@ -92,12 +93,17 @@ export async function findSessionById(
         return null
     }
 
+    // The TEXT[] column cannot enforce this list, so drop anything we do not know.
+    // Dropping a value means denying it, which is the safe direction to fail in.
+    const storedPermissions = Array.isArray(row.permissions) ? row.permissions : []
+    const permissions = storedPermissions.filter(isKnownPermission)
+
     return {
         sessionId: row.session_id,
         sellerId: row.seller_id,
         whatsappId: row.whatsapp_id,
         role: row.role,
-        permissions: row.permissions,
+        permissions,
         authorizationStatus: row.authorization_status,
     }
 }

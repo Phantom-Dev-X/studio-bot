@@ -2,6 +2,7 @@ import { createPostgresAuthState } from './authState.js'
 import makeWASocket from '@whiskeysockets/baileys'
 import { attachSessionEvents } from './sessionEvents.js'
 import { attachPairingListener } from './pairing.js'
+import { findSessionById } from './session.repository.ts'
 import pino from 'pino'
 
 const sessions = new Map()
@@ -29,12 +30,38 @@ export async function prepareSession(sessionId) {
         id: sessionId,
         status: 'preparing',
         auth: null,
+
+        // Who this session works for, and what it is allowed to do.
+        // Filled from bot_private.sessions and never from the browser or the chat.
+        sellerId: null,
+        role: null,
+        permissions: [],
+        authorizationStatus: null,
     }
 
     // Register first so this process rejects a duplicate session ID.
     addSession(sessionId, session)
 
     try {
+        const record = await findSessionById(sessionId)
+
+        if (!record) {
+            throw new Error(
+                `No bot session metadata for "${sessionId}". Link it to a seller first.`,
+            )
+        }
+
+        if (record.authorizationStatus !== 'active') {
+            throw new Error(
+                `Session "${sessionId}" is "${record.authorizationStatus}", not active.`,
+            )
+        }
+
+        session.sellerId = record.sellerId
+        session.role = record.role
+        session.permissions = record.permissions
+        session.authorizationStatus = record.authorizationStatus
+
         session.auth = await createPostgresAuthState(sessionId)
         session.status = 'ready'
 

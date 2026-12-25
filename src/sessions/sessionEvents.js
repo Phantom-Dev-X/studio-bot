@@ -63,8 +63,8 @@ export function attachSessionEvents(socket, session) {
         for (const message of messages) {
 
 
-            handleMessage(socket, message, now).catch(() => {
-                console.error('Could not handle an incoming message.')
+            handleMessage(socket, message, now, session).catch((error) => {
+                console.error('Could not handle an incoming message.', error)
             })
         }
     })

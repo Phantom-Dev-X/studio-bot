@@ -12,29 +12,57 @@ const socket = {
     },
 }
 
+// The session now carries a seller identity, the way prepareSession() builds it.
 const session = {
+    id: 'test-session',
     status: 'ready',
+    sellerId: '00000000-0000-0000-0000-000000000001',
+    role: 'primary',
+    permissions: [],
+    authorizationStatus: 'active',
 }
 
 attachSessionEvents(socket, session)
 
-const message = {
-    key: {
-        remoteJid: '1234567890@s.whatsapp.net',
-        fromMe: false,
-    },
-    message: {
-        conversation: 'Hello bot!',
-    },
+function makeMessage(text, fromMe) {
+    return {
+        key: {
+            remoteJid: '1234567890@s.whatsapp.net',
+            fromMe,
+        },
+        message: {
+            conversation: text,
+        },
+    }
 }
 
-// Pretend Baileys received a new message.
+// 1. Our own dot command is answered.
 socket.ev.emit('messages.upsert', {
     type: 'notify',
-    messages: [message],
+    messages: [makeMessage('.ping', true)],
 })
 
-assert.equal(sentMessages.length, 1)
-assert.equal(sentMessages[0].content.text, 'Hey! I received your message.')
+// 2. A message from someone else is ignored.
+socket.ev.emit('messages.upsert', {
+    type: 'notify',
+    messages: [makeMessage('.ping', false)],
+})
+
+// 3. History sync ("append") is ignored.
+socket.ev.emit('messages.upsert', {
+    type: 'append',
+    messages: [makeMessage('.ping', true)],
+})
+
+// handleMessage is async, so let the event loop drain before asserting.
+await new Promise((resolve) => setTimeout(resolve, 100))
+
+assert.equal(
+    sentMessages.length,
+    1,
+    'only the notify + fromMe message should be answered',
+)
+
+assert.match(sentMessages[0].content.text, /pong/)
 
 console.log('Message event test passed! ✅')

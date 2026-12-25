@@ -1,7 +1,12 @@
-import { CommandHandler } from "./commandHandler.ts";
+import { runCommand } from "./commandHandler.ts";
 import { sendMessage } from "./sendMessage.ts";
 
-export async function handleMessage(socket: any, message: any, now: any) {
+export async function handleMessage(
+    socket: any,
+    message: any,
+    now: number,
+    session: any,
+) {
     const chatId = message.key?.remoteJid
 
     if (!chatId || !message.message) {
@@ -27,6 +32,7 @@ export async function handleMessage(socket: any, message: any, now: any) {
                 text: BOT_MARKER + 'Testing channel response!',
             },
             )
+
         }
 
         return
@@ -37,16 +43,33 @@ export async function handleMessage(socket: any, message: any, now: any) {
         return
     }
 
-    if (text?.startsWith('.')) {
-        const reply = CommandHandler(text)
-
-        await sendMessage({
-            chatId,
-            reply,
-            socket,
-            BOT_MARKER,
-            message,
-            now,
-        })
+    if (!text?.startsWith('.')) {
+        return
     }
+
+    // Fail closed: a command is meaningless without a seller identity, so a
+    // session that was not loaded from bot_private.sessions never reaches a query.
+    if (!session?.sellerId) {
+        console.error('Refusing to run a command without a seller identity.')
+        return
+    }
+
+    let reply: string
+
+    try {
+        reply = await runCommand(text, session)
+    } catch (error) {
+        // Log the real error for the developer, send a safe message to WhatsApp.
+        console.error('Command failed:', error)
+        reply = 'Something went wrong while running that command. Please try again.'
+    }
+
+    await sendMessage({
+        chatId,
+        reply,
+        socket,
+        BOT_MARKER,
+        message,
+        now,
+    })
 }
