@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { pool } from '../src/database/db.js'
 import {
+    activatePendingSession,
     createPendingSession,
     findSessionById,
 } from '../src/sessions/session.repository.ts'
@@ -9,19 +10,22 @@ const testSessionId = randomUUID()
 let inserted = false
 
 try {
-    const sellerId = process.env.TEST_SELLER_ID
+    const testSellerId = randomUUID()
+    const testWhatsappJid = '1234567890:12@s.whatsapp.net'
 
-    if (!sellerId) {
-        throw new Error('TEST_SELLER_ID is missing')
-    }
-
-    await createPendingSession(testSessionId, sellerId, 'primary')
+    await createPendingSession(testSessionId, testSellerId, 'primary')
     inserted = true
+
+    await activatePendingSession(testSessionId, testWhatsappJid, 1)
 
     const session = await findSessionById(testSessionId)
 
-    if (!session) {
-        throw new Error('Created session was not found')
+    if (
+        !session ||
+        session.authorizationStatus !== 'active' ||
+        session.whatsappId !== '1234567890@s.whatsapp.net'
+    ) {
+        throw new Error('Session activation or JID normalization failed')
     }
 
     console.log('Session insert and lookup worked:')

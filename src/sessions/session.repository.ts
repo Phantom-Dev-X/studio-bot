@@ -4,6 +4,7 @@ import type {
     SessionAccess,
     SessionRole,
 } from '../permissions/permission.types.ts'
+import { jidNormalizedUser } from '@whiskeysockets/baileys'
 
 
 
@@ -21,6 +22,35 @@ export interface SessionRecord extends SessionAccess {
     sessionId: string
     sellerId: string
     whatsappId: string | null
+}
+
+export async function activatePendingSession(
+    sessionId: string,
+    whatsappJid: string,
+    slot: 1 | 2 | 3,
+): Promise<void> {
+    const whatsappId = jidNormalizedUser(whatsappJid)
+
+    if (!whatsappId) {
+        throw new Error('Baileys did not provide a valid WhatsApp ID')
+    }
+
+    const result = await pool.query(
+        `
+        UPDATE bot_private.sessions
+        SET whatsapp_id = $2,
+            authorization_status = 'active',
+            slot = $3
+        WHERE session_id = $1
+          AND authorization_status = 'pending'
+        RETURNING session_id
+        `,
+        [sessionId, whatsappId, slot],
+    )
+
+    if (result.rowCount !== 1) {
+        throw new Error('Pending session was not found or is no longer pending')
+    }
 }
 
 export async function createPendingSession(
