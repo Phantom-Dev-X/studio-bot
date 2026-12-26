@@ -44,15 +44,15 @@ export async function handleMessage(
         return
     }
 
-    // Not a dot command: it might be an answer to a question the bot asked.
-    // Not a dot command: it might be an answer to a question the bot asked.
-    if (!text?.startsWith('.')) {
-        // Receipts, reactions and protocol messages have no text. Never an answer.
-        if (!text) {
-            return
-        }
+    // How to talk back, and where. Set before anything below can use them.
+    session.socket = socket
+    session.chatId = chatId
 
-        const answer = session ? await continueSudo(text, session) : null
+    // An open question puts this chat in answer mode: everything is an answer
+    // to it, including commands, until answered, cancelled, or expired.
+    if (session?.pendingSetup) {
+        // Receipts, reactions and protocol messages carry no text. Never an answer.
+        const answer = text ? await continueSudo(text, session) : null
 
         if (answer) {
             await sendMessage({ chatId, reply: answer, socket, BOT_MARKER, message, now })
@@ -61,19 +61,18 @@ export async function handleMessage(
         return
     }
 
-    // Any real command cancels an open question.
-    if (session?.pendingSetup) {
-        delete session.pendingSetup
+    if (!text?.startsWith('.')) {
+        return
     }
+
     // Fail closed: a command is meaningless without a seller identity, so a
     // session that was not loaded from bot_private.sessions never reaches a query.
     if (!session?.sellerId) {
         console.error('Refusing to run a command without a seller identity.')
         return
     }
-    // Commands may need to talk back later (timeouts), so keep the way home.
-    session.socket = socket
-    session.chatId = chatId
+
+
     let reply: string
 
     try {

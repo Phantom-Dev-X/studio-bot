@@ -60,14 +60,15 @@ export async function createPendingSession(
     sellerId: string,
     role: SessionRole,
     permissions: Permission[] = [],
+    whatsappId: string | null = null,
 ): Promise<void> {
     await pool.query(
         `
         INSERT INTO bot_private.sessions
-            (session_id, seller_id, role, permissions)
-        VALUES ($1, $2, $3, $4)
+            (session_id, seller_id, whatsapp_id, role, permissions)
+        VALUES ($1, $2, $3, $4, $5)
         `,
-        [sessionId, sellerId, role, permissions],
+        [sessionId, sellerId, whatsappId, role, permissions],
     )
 }
 export async function findSessionById(

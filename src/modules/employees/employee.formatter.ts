@@ -58,3 +58,18 @@ export function formatSudoOwnNumber(): string {
 export function formatSudoAlreadyConnected(number: string): string {
     return `⛔ ${number} is already connected as an employee.`
 }
+
+
+export function formatSudoSaved(
+    number: string,
+    packName: string,
+    sessionId: string,
+): string {
+    return [
+        `✅ Saved ${number} for *${packName}* access.`,
+        '',
+        `Session: ${sessionId}`,
+        '',
+        'Next step is the pairing code — not built yet.',
+    ].join('\n')
+}

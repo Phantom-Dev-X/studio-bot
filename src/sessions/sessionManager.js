@@ -190,3 +190,58 @@ export async function restartSession(sessionId, options = {}, dependencies = {})
         throw error
     }
 }
+
+
+
+// The pairing door. Normal startup refuses a pending row; this one requires it.
+export async function startPairingSession(
+    sessionId,
+    phoneNumber,
+    onCode,
+    onError,
+) {
+    const record = await findSessionById(sessionId)
+
+    if (!record) {
+        throw new Error(`No bot session metadata for "${sessionId}".`)
+    }
+
+    if (record.authorizationStatus !== 'pending') {
+        throw new Error(
+            `Session "${sessionId}" is "${record.authorizationStatus}", not pending.`,
+        )
+    }
+
+    const session = {
+        id: sessionId,
+        status: 'pairing',
+        auth: null,
+        sellerId: record.sellerId,
+        role: record.role,
+        permissions: record.permissions,
+        authorizationStatus: record.authorizationStatus,
+        whatsappId: record.whatsappId,
+    }
+
+    addSession(sessionId, session)
+
+    try {
+        session.auth = await createPostgresAuthState(sessionId)
+
+        session.socket = makeWASocket({
+            auth: session.auth.state,
+            logger: pino({ level: 'silent' }),
+        })
+
+        session.events = attachSessionEvents(session.socket, session)
+
+        // Reuses the listener that already works: waits for the QR event,
+        // requests a pairing code, hands it to onCode.
+        attachPairingListener(session, phoneNumber, onCode, onError)
+
+        return session
+    } catch (error) {
+        removeSession(sessionId)
+        throw error
+    }
+}

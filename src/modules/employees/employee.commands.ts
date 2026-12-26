@@ -1,18 +1,21 @@
+import { randomUUID } from 'node:crypto'
+import { createPendingSession, findActiveSessionsBySeller } from '../../sessions/session.repository.ts'
 import type { CommandSession } from '../../sessions/session.types.ts'
-import { findActiveSessionsBySeller } from '../../sessions/session.repository.ts'
 import {
     formatEmployeeList,
     formatSudoQuestion,
     formatSudoConfirmed,
     formatSudoAlreadyConnected,
     formatSudoOwnNumber,
-    formatSudoTimeout
+    formatSudoTimeout,
+    formatSudoSaved
 } from './employee.formatter.ts'
 import {
     starterPermissions,
     advancedPermissions,
 } from '../../permissions/permission.presets.ts'
 import type { Permission } from '../../permissions/permission.types.ts'
+import { startPairingSession } from '../../sessions/sessionManager.js'
 
 // How long we wait for an answer before forgetting the question.
 const SUDO_TIMEOUT_MS = 5 * 60 * 1000
@@ -100,7 +103,11 @@ export async function continueSudo(
     }
 
     const answer = text.trim().toLowerCase()
-
+    // A fresh .sudo replaces this question instead of being a wrong answer.
+    if (answer.startsWith('.sudo')) {
+        delete session.pendingSetup
+        return sudo(answer.split(' ').slice(1), session)
+    }
     if (answer === 'cancel') {
         delete session.pendingSetup
         return 'Setup cancelled. Nothing was saved.'
@@ -112,9 +119,44 @@ export async function continueSudo(
         return 'Reply 1 for Starter, 2 for Advanced — or cancel.'
     }
 
+    // A fresh random id: this employee is a separate session with its own creds.
+    const sessionId = randomUUID()
+
+    await createPendingSession(
+        sessionId,
+        session.sellerId,
+        'secondary',
+        pack.permissions,
+        `${pending.phoneNumber}@s.whatsapp.net`,
+    )
+
     delete session.pendingSetup
 
-    return formatSudoConfirmed(pending.phoneNumber, pack.name, pack.permissions)
+    // Remember where the code should go: this callback fires later, and by then
+    // you may have messaged in a different chat.
+    const replyTo = session.chatId
+
+    try {
+        await startPairingSession(
+            sessionId,
+            pending.phoneNumber,
+            (code: number) => {
+                session.socket?.sendMessage(replyTo, {
+                    text: `🔗 Pairing code for ${pending.phoneNumber}: *${code}*\n\nThey enter it in WhatsApp → Linked devices → Link with phone number.`,
+                })
+            },
+            (error: { message: string }) => {
+                session.socket?.sendMessage(replyTo, {
+                    text: `⚠️ Could not get a pairing code: ${error.message}`,
+                })
+            },
+        )
+    } catch (error: any) {
+        console.error('Could not start pairing:', error)
+        return `⚠️ Saved, but pairing did not start: ${error.message}`
+    }
+
+    return formatSudoSaved(pending.phoneNumber, pack.name, sessionId)
 }
 
 
@@ -130,10 +172,13 @@ export function scheduleSudoTimeout(
             return
         }
 
+        // Answer in the chat that asked, even if we have moved on since.
+        const askedIn = session.pendingSetup.chatId
+
         delete session.pendingSetup
 
         session.socket
-            ?.sendMessage(session.chatId, { text: formatSudoTimeout() })
+            ?.sendMessage(askedIn, { text: formatSudoTimeout() })
             .catch(() => console.error('Could not send the timeout message.'))
     }, ms)
 
