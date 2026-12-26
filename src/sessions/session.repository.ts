@@ -128,3 +128,53 @@ export async function findActiveSessionsBySeller(
 
     return result.rows
 }
+
+
+
+// Which slot is free for a new employee? The primary owns slot 1,
+// so this is really "2 or 3, whichever is empty".
+export async function findFreeSlot(
+    sellerId: string,
+): Promise<1 | 2 | 3 | null> {
+    const result = await pool.query<{ slot: number }>(
+        `
+        SELECT slot
+        FROM bot_private.sessions
+        WHERE seller_id = $1
+          AND slot IS NOT NULL
+        `,
+        [sellerId],
+    )
+
+    // pg hands SMALLINT back as a number, but be explicit — it has bitten us before.
+    const taken = result.rows.map((row) => Number(row.slot))
+
+    for (const slot of [1, 2, 3] as const) {
+        if (!taken.includes(slot)) {
+            return slot
+        }
+    }
+
+    return null
+}
+
+
+// Take an employee away: they keep their row for history, but lose the slot
+// and the right to run anything. Only ever a secondary.
+export async function revokeSession(sessionId: string): Promise<void> {
+    const result = await pool.query(
+        `
+        UPDATE bot_private.sessions
+        SET authorization_status = 'revoked',
+            slot = NULL
+        WHERE session_id = $1
+          AND role = 'secondary'
+        RETURNING session_id
+        `,
+        [sessionId],
+    )
+
+    if (result.rowCount !== 1) {
+        throw new Error('No removable session matched that id')
+    }
+}

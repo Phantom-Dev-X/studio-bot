@@ -1,6 +1,10 @@
 import type { CommandSession } from '../sessions/session.types.ts'
 import { listProducts } from '../modules/products/product.commands.ts'
-import { employees, sudo } from '../modules/employees/employee.commands.ts'
+import {
+    employees,
+    sudo,
+    removeEmployee,
+} from '../modules/employees/employee.commands.ts'
 
 function menu(): string {
     return [
@@ -10,6 +14,7 @@ function menu(): string {
         '.ping .......... I am awake',
         '.listproducts .. your products',
         '.employees ..... who is connected',
+        '.removeemployee  remove a connected account',
     ].join('\n')
 }
 
@@ -35,7 +40,8 @@ export async function runCommand(
             return sudo(args, session)
         case '.menu':
             return menu()
-
+        case '.removeemployee':
+            return removeEmployee(args, session)
         case '.ping':
             return '🏓 pong'
 

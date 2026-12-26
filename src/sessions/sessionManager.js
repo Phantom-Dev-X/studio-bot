@@ -22,6 +22,21 @@ export function getSession(sessionId) {
 export function removeSession(sessionId) {
     sessions.delete(sessionId)
 }
+// Stop a running session for good. Used when an employee is removed.
+// Deleting it from the map first means the restart logic ignores the close.
+export function endSession(sessionId) {
+    const session = sessions.get(sessionId)
+
+    if (!session) {
+        return
+    }
+
+    sessions.delete(sessionId)
+
+    Promise.resolve()
+        .then(() => session.socket?.end(new Error('Session removed')))
+        .catch(() => console.error('Could not close a removed session.'))
+}
 
 
 
@@ -199,6 +214,7 @@ export async function startPairingSession(
     phoneNumber,
     onCode,
     onError,
+    onPaired,
 ) {
     const record = await findSessionById(sessionId)
 
@@ -238,6 +254,35 @@ export async function startPairingSession(
         // Reuses the listener that already works: waits for the QR event,
         // requests a pairing code, hands it to onCode.
         attachPairingListener(session, phoneNumber, onCode, onError)
+
+
+        // The phone entered the code. The socket is live now — hand it back so
+        // the caller can activate the row and send the welcome.
+        if (typeof onPaired === 'function') {
+            let activationAsked = false
+
+            session.socket.ev.on('connection.update', ({ connection }) => {
+                if (connection !== 'open') {
+                    return
+                }
+
+                if (!session.auth.state.creds.registered) {
+                    return
+                }
+
+                // 'open' can fire more than once. Only activate once.
+                if (activationAsked) {
+                    return
+                }
+
+                activationAsked = true
+
+                Promise.resolve(onPaired(session)).catch((error) => {
+                    console.error('Could not activate the paired session.', error)
+                })
+            })
+        }
+
 
         return session
     } catch (error) {

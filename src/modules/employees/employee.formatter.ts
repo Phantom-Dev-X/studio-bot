@@ -4,11 +4,14 @@ import { describePermissions } from '../../permissions/permission.labels.ts'
 // Change this file to change what people see — no logic in here.
 
 export interface ConnectedAccountRow {
+    session_id: string
     slot: number | null
     whatsapp_id: string | null
     role: string
 }
-
+export function formatEmployeeRemoved(number: string, slot: number): string {
+    return `🗑️ Removed ${number} (slot ${slot}). They can no longer use this bot.`
+}
 export function formatEmployeeList(rows: ConnectedAccountRow[]): string {
     if (rows.length === 0) {
         return 'No connected accounts yet.'
@@ -72,4 +75,22 @@ export function formatSudoSaved(
         '',
         'Next step is the pairing code — not built yet.',
     ].join('\n')
+}
+
+export function formatEmployeeRemovedNotice(): string {
+    return '⚠️ Your access to this bot has been removed by the owner.'
+}
+
+
+export function formatEmployeeWelcome(slot: number): string {
+    return [
+        '👋 *You are connected.*',
+        '',
+        `You are slot ${slot} on this account.`,
+        'Type .menu to see what you can do.',
+    ].join('\n')
+}
+
+export function formatEmployeeConnected(number: string, slot: number): string {
+    return `✅ ${number} is connected as slot ${slot}.`
 }

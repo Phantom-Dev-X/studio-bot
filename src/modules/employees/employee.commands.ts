@@ -1,22 +1,34 @@
 import { randomUUID } from 'node:crypto'
-import { createPendingSession, findActiveSessionsBySeller } from '../../sessions/session.repository.ts'
+import {
+    activatePendingSession,
+    createPendingSession,
+    findActiveSessionsBySeller,
+    findFreeSlot,
+    revokeSession,
+} from '../../sessions/session.repository.ts'
 import type { CommandSession } from '../../sessions/session.types.ts'
+import {
+    startPairingSession,
+    endSession,
+    getSession,
+} from '../../sessions/sessionManager.js'
 import {
     formatEmployeeList,
     formatSudoQuestion,
-    formatSudoConfirmed,
     formatSudoAlreadyConnected,
     formatSudoOwnNumber,
     formatSudoTimeout,
-    formatSudoSaved
+    formatSudoSaved,
+    formatEmployeeWelcome,
+    formatEmployeeConnected,
+    formatEmployeeRemoved,
+    formatEmployeeRemovedNotice
 } from './employee.formatter.ts'
 import {
     starterPermissions,
     advancedPermissions,
 } from '../../permissions/permission.presets.ts'
 import type { Permission } from '../../permissions/permission.types.ts'
-import { startPairingSession } from '../../sessions/sessionManager.js'
-
 // How long we wait for an answer before forgetting the question.
 const SUDO_TIMEOUT_MS = 5 * 60 * 1000
 
@@ -150,6 +162,37 @@ export async function continueSudo(
                     text: `⚠️ Could not get a pairing code: ${error.message}`,
                 })
             },
+            async (paired: any) => {
+                const slot = await findFreeSlot(session.sellerId)
+
+                if (!slot) {
+                    await session.socket?.sendMessage(replyTo, {
+                        text: '⚠️ All 3 slots are full. Remove an employee first.',
+                    })
+                    return
+                }
+
+                const jid = paired.auth.state.creds.me?.id
+
+                if (!jid) {
+                    throw new Error('The paired socket has no WhatsApp id')
+                }
+
+                await activatePendingSession(sessionId, jid, slot)
+
+                // The socket is already live and reading messages.
+                // Flip the status and this employee works right away.
+                paired.authorizationStatus = 'active'
+
+                await paired.socket?.sendMessage(
+                    `${pending.phoneNumber}@s.whatsapp.net`,
+                    { text: formatEmployeeWelcome(slot) },
+                )
+
+                await session.socket?.sendMessage(replyTo, {
+                    text: formatEmployeeConnected(pending.phoneNumber, slot),
+                })
+            },
         )
     } catch (error: any) {
         console.error('Could not start pairing:', error)
@@ -183,4 +226,57 @@ export function scheduleSudoTimeout(
     }, ms)
 
     timer.unref?.()
+}
+
+export async function removeEmployee(
+    args: string[],
+    session: CommandSession,
+): Promise<string> {
+    if (session.role !== 'primary') {
+        return '⛔ Only the primary account can remove employees.'
+    }
+
+    const target = args[0]
+
+    if (!target) {
+        return 'Usage: .removeemployee 2348012345678 — or .removeemployee 2'
+    }
+
+    const rows = await findActiveSessionsBySeller(session.sellerId)
+
+    // One character is a slot number, anything longer is a phone number.
+    const match =
+        target.length === 1
+            ? rows.find((row) => String(row.slot) === target)
+            : rows.find((row) => row.whatsapp_id?.split('@')[0] === target)
+
+    if (!match) {
+        return `No connected account matches ${target}.`
+    }
+
+    if (match.role === 'primary') {
+        return '⛔ The primary account cannot be removed.'
+    }
+
+    await revokeSession(match.session_id)
+
+    const number = match.whatsapp_id?.split('@')[0] ?? 'unknown number'
+    const running = getSession(match.session_id)
+
+    if (running) {
+        running.authorizationStatus = 'revoked'
+
+        // Tell them first. Once the socket closes we have no way to reach them.
+        try {
+            await running.socket?.sendMessage(match.whatsapp_id, {
+                text: formatEmployeeRemovedNotice(),
+            })
+        } catch (error) {
+            console.error('Could not tell the removed employee.', error)
+        }
+
+        endSession(match.session_id)
+    }
+
+    return formatEmployeeRemoved(number, match.slot ?? 0)
 }
