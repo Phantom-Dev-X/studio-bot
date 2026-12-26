@@ -1,3 +1,4 @@
 allowBuilds:
   '@whiskeysockets/baileys': true
+  esbuild: set this to true or false
   protobufjs: true
