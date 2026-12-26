@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "start": "node --env-file=.env --import tsx index.js",
     "test": "node --import tsx --test tests/test-permissions.ts"
   },
   "keywords": [],

@@ -1,6 +1,6 @@
 import type { CommandSession } from '../sessions/session.types.ts'
 import { listProducts } from '../modules/products/product.commands.ts'
-import { employees } from '../modules/employees/employee.commands.ts'
+import { employees, sudo } from '../modules/employees/employee.commands.ts'
 
 function menu(): string {
     return [
@@ -19,7 +19,10 @@ export async function runCommand(
     text: string,
     session: CommandSession,
 ): Promise<string> {
-    const command = text.trim().split(' ')[0].toLowerCase()
+    // ".sudo 2348012345678"  ->  parts = ['.sudo', '2348012345678']
+    const parts = text.trim().split(' ')
+    const command = parts[0].toLowerCase()
+    const args = parts.slice(1)
 
     switch (command) {
         case '.listproducts':
@@ -28,7 +31,8 @@ export async function runCommand(
 
         case '.employees':
             return employees(session)
-
+        case '.sudo':
+            return sudo(args, session)
         case '.menu':
             return menu()
 

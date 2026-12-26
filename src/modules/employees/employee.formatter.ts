@@ -1,3 +1,5 @@
+import type { Permission } from '../../permissions/permission.types.ts'
+import { describePermissions } from '../../permissions/permission.labels.ts'
 // Everything about how this message LOOKS lives here.
 // Change this file to change what people see — no logic in here.
 
@@ -18,4 +20,41 @@ export function formatEmployeeList(rows: ConnectedAccountRow[]): string {
     })
 
     return '*CONNECTED ACCOUNTS*\n\n' + lines.join('\n')
+}
+export function formatSudoQuestion(number: string): string {
+    return [
+        '*Add an employee*',
+        `Number: ${number}`,
+        '',
+        'Which pack?',
+        '1 — Starter (view products, orders, customers, analytics)',
+        '2 — Advanced (Starter + add/edit products, update orders)',
+        '',
+        'Reply 1 or 2, or cancel.',
+    ].join('\n')
+}
+
+export function formatSudoConfirmed(
+    number: string,
+    packName: string,
+    permissions: Permission[],
+): string {
+    return [
+        `✅ ${number} will get *${packName}* access.`,
+        `They can: ${describePermissions(permissions)}`,
+        '',
+        'Pairing is not built yet — nothing was saved.',
+    ].join('\n')
+}
+
+export function formatSudoTimeout(): string {
+    return '⏳ That setup expired — I waited 5 minutes for an answer.\nStart again with .sudo 2348012345678'
+}
+
+export function formatSudoOwnNumber(): string {
+    return "⛔ That is this account's own number."
+}
+
+export function formatSudoAlreadyConnected(number: string): string {
+    return `⛔ ${number} is already connected as an employee.`
 }
