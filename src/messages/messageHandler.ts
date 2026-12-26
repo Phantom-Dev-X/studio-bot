@@ -45,8 +45,14 @@ export async function handleMessage(
     }
 
     // Not a dot command: it might be an answer to a question the bot asked.
+    // Not a dot command: it might be an answer to a question the bot asked.
     if (!text?.startsWith('.')) {
-        const answer = session ? await continueSudo(text ?? '', session) : null
+        // Receipts, reactions and protocol messages have no text. Never an answer.
+        if (!text) {
+            return
+        }
+
+        const answer = session ? await continueSudo(text, session) : null
 
         if (answer) {
             await sendMessage({ chatId, reply: answer, socket, BOT_MARKER, message, now })

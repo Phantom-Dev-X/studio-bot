@@ -72,7 +72,7 @@ export async function sudo(
     }
 
     const askedAt = Date.now()
-    session.pendingSetup = { phoneNumber: number, startedAt: askedAt }
+    session.pendingSetup = { phoneNumber: number, startedAt: askedAt, chatId: session.chatId ?? '' }
 
     scheduleSudoTimeout(session, askedAt)
 
@@ -87,6 +87,10 @@ export async function continueSudo(
     const pending = session.pendingSetup
 
     if (!pending) {
+        return null
+    }
+    // Only answer in the chat where the question was asked.
+    if (pending.chatId !== session.chatId) {
         return null
     }
 
