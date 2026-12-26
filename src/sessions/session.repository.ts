@@ -107,3 +107,39 @@ export async function findSessionById(
         authorizationStatus: row.authorization_status,
     }
 }
+export interface SessionListRow {
+    sessionId: string
+    whatsappId: string | null
+    role: SessionRole
+    permissions: Permission[]
+    slot: number | null
+}
+
+export async function findActiveSessionsBySeller(
+    sellerId: string,
+): Promise<SessionListRow[]> {
+    const result = await pool.query<{
+        session_id: string
+        whatsapp_id: string | null
+        role: SessionRole
+        permissions: string[]
+        slot: number | null
+    }>(
+        `
+        SELECT session_id, whatsapp_id, role, permissions, slot
+        FROM bot_private.sessions
+        WHERE seller_id = $1
+          AND authorization_status = 'active'
+        ORDER BY slot, created_at
+        `,
+        [sellerId],
+    )
+
+    return result.rows.map((row) => ({
+        sessionId: row.session_id,
+        whatsappId: row.whatsapp_id,
+        role: row.role,
+        permissions: (row.permissions ?? []).filter(isKnownPermission),
+        slot: row.slot,
+    }))
+}

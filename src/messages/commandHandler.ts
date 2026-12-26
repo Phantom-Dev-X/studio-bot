@@ -2,6 +2,8 @@ import type { SessionAccess } from '../permissions/permission.types.ts'
 import { hasPermission } from '../permissions/hasPermission.ts'
 import { findProductsBySeller } from '../modules/products/product.repository.ts'
 import { formatProductList } from '../modules/products/product.formatter.ts'
+import { findActiveSessionsBySeller } from '../sessions/session.repository.ts'
+import { formatEmployeeList } from '../modules/sessions/employee.formatter.ts'
 
 // ─── Our session ─────────────────────────────────────────────────────────────
 // The object prepareSession() builds: who the bot works for + what it may do.
@@ -19,6 +21,7 @@ function menu(): string {
         '.menu .......... this list',
         '.ping .......... check I am awake',
         '.listproducts .. your products',
+        '.employees ..... who is connected',
     ].join('\n')
 }
 
@@ -35,6 +38,17 @@ async function listProducts(session: CommandSession): Promise<string> {
     return formatProductList(products)
 }
 
+async function employees(session: CommandSession): Promise<string> {
+    // Only the owner of the store may see who is connected.
+    if (session.role !== 'primary') {
+        return '⛔ Only the primary account can see connected accounts.'
+    }
+
+    const rows = await findActiveSessionsBySeller(session.sellerId)
+
+    return formatEmployeeList(rows)
+}
+
 // ─── Router ──────────────────────────────────────────────────────────────────
 
 export async function runCommand(
@@ -49,6 +63,10 @@ export async function runCommand(
         case '.listproducts':
         case '.lp':
             return listProducts(session)
+
+        case '.employees':
+        case '.emp':
+            return employees(session)
 
         case '.menu':
             return menu()
