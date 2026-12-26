@@ -178,3 +178,47 @@ export async function revokeSession(sessionId: string): Promise<void> {
         throw new Error('No removable session matched that id')
     }
 }
+
+
+
+export interface PendingRow {
+    session_id: string
+    whatsapp_id: string | null
+}
+
+// Half-finished pairings for one seller. Used to refuse a duplicate .sudo.
+export async function findPendingSessionsBySeller(
+    sellerId: string,
+): Promise<PendingRow[]> {
+    const result = await pool.query<PendingRow>(
+        `
+        SELECT session_id, whatsapp_id
+        FROM bot_private.sessions
+        WHERE seller_id = $1
+          AND authorization_status = 'pending'
+        `,
+        [sellerId],
+    )
+
+    return result.rows
+}
+
+// An abandoned pairing leaves nothing behind: no keys, no row.
+export async function deletePendingSession(sessionId: string): Promise<void> {
+    await pool.query(
+        `
+        DELETE FROM bot_private.auth_entries
+        WHERE session_id = $1
+        `,
+        [sessionId],
+    )
+
+    await pool.query(
+        `
+        DELETE FROM bot_private.sessions
+        WHERE session_id = $1
+          AND authorization_status = 'pending'
+        `,
+        [sessionId],
+    )
+}

@@ -94,3 +94,8 @@ export function formatEmployeeWelcome(slot: number): string {
 export function formatEmployeeConnected(number: string, slot: number): string {
     return `✅ ${number} is connected as slot ${slot}.`
 }
+
+
+export function formatPairingExpired(): string {
+    return '⌛ No pairing code was entered, so I cancelled that employee. Run .sudo again to retry.'
+}

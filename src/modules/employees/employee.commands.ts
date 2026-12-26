@@ -4,7 +4,9 @@ import {
     createPendingSession,
     findActiveSessionsBySeller,
     findFreeSlot,
+    findPendingSessionsBySeller,
     revokeSession,
+    deletePendingSession
 } from '../../sessions/session.repository.ts'
 import type { CommandSession } from '../../sessions/session.types.ts'
 import {
@@ -22,7 +24,8 @@ import {
     formatEmployeeWelcome,
     formatEmployeeConnected,
     formatEmployeeRemoved,
-    formatEmployeeRemovedNotice
+    formatEmployeeRemovedNotice,
+    formatPairingExpired
 } from './employee.formatter.ts'
 import {
     starterPermissions,
@@ -31,7 +34,8 @@ import {
 import type { Permission } from '../../permissions/permission.types.ts'
 // How long we wait for an answer before forgetting the question.
 const SUDO_TIMEOUT_MS = 5 * 60 * 1000
-
+// How long we wait for someone to actually enter the pairing code.
+const PAIRING_TIMEOUT_MS = 10 * 60 * 1000
 // No regex: spread the string into characters, check each one.
 function isAllDigits(value: string): boolean {
     return [...value].every((character) => character >= '0' && character <= '9')
@@ -85,6 +89,26 @@ export async function sudo(
     if (taken) {
         return formatSudoAlreadyConnected(number)
     }
+
+
+    // Do we have room? Checking now saves the whole pairing dance.
+    const freeSlot = await findFreeSlot(session.sellerId)
+
+    if (!freeSlot) {
+        return '⚠️ All 3 slots are full. Remove an employee first.'
+    }
+
+    // Is this number already half-way through pairing? Then do not open a
+    // second socket for it — finish or cancel the first one.
+    const pendingRows = await findPendingSessionsBySeller(session.sellerId)
+    const alreadyPending = pendingRows.find(
+        (row) => row.whatsapp_id?.split('@')[0] === number,
+    )
+
+    if (alreadyPending) {
+        return `⏳ ${number} is already waiting for a pairing code.`
+    }
+
 
     const askedAt = Date.now()
     session.pendingSetup = { phoneNumber: number, startedAt: askedAt, chatId: session.chatId ?? '' }
@@ -149,7 +173,7 @@ export async function continueSudo(
     const replyTo = session.chatId
 
     try {
-        await startPairingSession(
+        const pairing = await startPairingSession(
             sessionId,
             pending.phoneNumber,
             (code: number) => {
@@ -194,6 +218,7 @@ export async function continueSudo(
                 })
             },
         )
+        schedulePairingTimeout(pairing, sessionId, session, replyTo)
     } catch (error: any) {
         console.error('Could not start pairing:', error)
         return `⚠️ Saved, but pairing did not start: ${error.message}`
@@ -272,11 +297,45 @@ export async function removeEmployee(
                 text: formatEmployeeRemovedNotice(),
             })
         } catch (error) {
-            console.error('Could not tell the removed employee.', error)
+            console.error('Could not tell the demoted employee.', error)
         }
-
-        endSession(match.session_id)
     }
 
     return formatEmployeeRemoved(number, match.slot ?? 0)
+}
+
+
+
+
+
+
+
+
+
+// A pairing nobody finished. Close the socket, throw the row away, and say so.
+export function schedulePairingTimeout(
+    paired: any,
+    sessionId: string,
+    session: CommandSession,
+    replyTo: string | undefined,
+    ms = PAIRING_TIMEOUT_MS,
+): void {
+    const timer = setTimeout(() => {
+        // They entered the code in time — nothing to clean up.
+        if (paired.authorizationStatus === 'active') {
+            return
+        }
+
+        endSession(sessionId)
+
+        deletePendingSession(sessionId).catch(() => {
+            console.error('Could not delete the abandoned session row.')
+        })
+
+        session.socket
+            ?.sendMessage(replyTo, { text: formatPairingExpired() })
+            .catch(() => console.error('Could not send the pairing timeout message.'))
+    }, ms)
+
+    timer.unref?.()
 }
