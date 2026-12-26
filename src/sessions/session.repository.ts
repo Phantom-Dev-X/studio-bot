@@ -5,6 +5,7 @@ import type {
     SessionRole,
 } from '../permissions/permission.types.ts'
 import { isKnownPermission } from '../permissions/permission.list.ts'
+import type { ConnectedAccountRow } from '../modules/employees/employee.formatter.ts'
 import { jidNormalizedUser } from '@whiskeysockets/baileys'
 
 
@@ -109,9 +110,11 @@ export async function findSessionById(
 }
 
 
-// Every active account belonging to one seller. Will be used by .employees.
-export async function findActiveSessionsBySeller(sellerId: string) {
-    const result = await pool.query(
+// Every active account belonging to one seller. Used by .employees.
+export async function findActiveSessionsBySeller(
+    sellerId: string,
+): Promise<ConnectedAccountRow[]> {
+    const result = await pool.query<ConnectedAccountRow>(
         `
         SELECT session_id, whatsapp_id, role, permissions, slot
         FROM bot_private.sessions

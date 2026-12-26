@@ -1,6 +1,6 @@
-import type { CommandSession } from '../modules/sessions/session.types.ts'
+import type { CommandSession } from '../sessions/session.types.ts'
 import { listProducts } from '../modules/products/product.commands.ts'
-import { employees } from '../modules/sessions/employee.commands.ts'
+import { employees } from '../modules/employees/employee.commands.ts'
 
 function menu(): string {
     return [

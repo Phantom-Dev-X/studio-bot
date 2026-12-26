@@ -1,4 +1,4 @@
-import type { CommandSession } from '../sessions/session.types.ts'
+import type { CommandSession } from '../../sessions/session.types.ts'
 import { hasPermission } from '../../permissions/hasPermission.ts'
 import { findProductsBySeller } from './product.repository.ts'
 import { formatProductList } from './product.formatter.ts'

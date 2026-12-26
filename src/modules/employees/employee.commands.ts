@@ -1,4 +1,4 @@
-import type { CommandSession } from '../sessions/session.types.ts'
+import type { CommandSession } from '../../sessions/session.types.ts'
 import { findActiveSessionsBySeller } from '../../sessions/session.repository.ts'
 import { formatEmployeeList } from './employee.formatter.ts'
 
