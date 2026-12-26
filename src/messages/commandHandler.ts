@@ -1,54 +1,33 @@
-import type { SessionAccess } from '../permissions/permission.types.ts'
-import { hasPermission } from '../permissions/hasPermission.ts'
-import { findProductsBySeller } from '../modules/products/product.repository.ts'
-import { formatProductList } from '../modules/products/product.formatter.ts'
-
-// ─── Our session ─────────────────────────────────────────────────────────────
-// The object prepareSession() builds: who the bot works for + what it may do.
-// sellerId comes from the database, never from a chat message.
-
-type CommandSession = SessionAccess & { sellerId: string }
-
-// ─── Commands ────────────────────────────────────────────────────────────────
-// One command = one named function. Keeps the switch below short and readable.
+import type { CommandSession } from '../modules/sessions/session.types.ts'
+import { listProducts } from '../modules/products/product.commands.ts'
+import { employees } from '../modules/sessions/employee.commands.ts'
 
 function menu(): string {
     return [
         '*STUDIO BOT*',
         '────────────────',
         '.menu .......... this list',
-        '.ping .......... check I am awake',
+        '.ping .......... I am awake',
         '.listproducts .. your products',
+        '.employees ..... who is connected',
     ].join('\n')
 }
 
-// async, because it has to wait for Postgres to answer
-async function listProducts(session: CommandSession): Promise<string> {
-    // Permission first, database second.
-    // A secondary account without products.read stops here and never reaches a query.
-    if (!hasPermission(session, 'products.read')) {
-        return '⛔ You do not have permission to view products on this account.'
-    }
-
-    const products = await findProductsBySeller(session.sellerId)
-
-    return formatProductList(products)
-}
-
-// ─── Router ──────────────────────────────────────────────────────────────────
-
+// Every command lives in its own file, grouped by feature.
+// This switch is only the table of contents: name -> function.
 export async function runCommand(
     text: string,
     session: CommandSession,
 ): Promise<string> {
-    // "  .LISTPRODUCTS now  "  ->  ".listproducts"
     const command = text.trim().split(' ')[0].toLowerCase()
 
     switch (command) {
-        // aliases: stack them like this, never as a separate case further down
         case '.listproducts':
         case '.lp':
             return listProducts(session)
+
+        case '.employees':
+            return employees(session)
 
         case '.menu':
             return menu()

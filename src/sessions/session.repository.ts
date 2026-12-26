@@ -107,3 +107,20 @@ export async function findSessionById(
         authorizationStatus: row.authorization_status,
     }
 }
+
+
+// Every active account belonging to one seller. Will be used by .employees.
+export async function findActiveSessionsBySeller(sellerId: string) {
+    const result = await pool.query(
+        `
+        SELECT session_id, whatsapp_id, role, permissions, slot
+        FROM bot_private.sessions
+        WHERE seller_id = $1
+          AND authorization_status = 'active'
+        ORDER BY slot
+        `,
+        [sellerId],
+    )
+
+    return result.rows
+}
