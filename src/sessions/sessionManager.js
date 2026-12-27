@@ -66,9 +66,16 @@ export async function prepareSession(sessionId) {
             )
         }
 
-        if (record.authorizationStatus !== 'active') {
+        // Who may come online: active employees and demoted ones (they still
+        // chat with the bot, just without business permissions). Anything
+        // else — pending, or a status we do not know — fails closed.
+        const startable =
+            record.authorizationStatus === 'active' ||
+            record.authorizationStatus === 'revoked'
+
+        if (!startable) {
             throw new Error(
-                `Session "${sessionId}" is "${record.authorizationStatus}", not active.`,
+                `Session "${sessionId}" is "${record.authorizationStatus}", so it does not start.`,
             )
         }
 

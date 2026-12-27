@@ -222,3 +222,49 @@ export async function deletePendingSession(sessionId: string): Promise<void> {
         [sessionId],
     )
 }
+
+
+
+
+export interface StartupRow {
+    session_id: string
+    authorization_status: 'active' | 'revoked'
+}
+
+// Everyone who should be online when the process starts. A demoted customer
+// still chats with the bot, so 'revoked' belongs on this list too. Only
+// 'pending' is excluded: a row nobody finished pairing never runs.
+export async function findSessionsToStart(): Promise<StartupRow[]> {
+    const result = await pool.query<StartupRow>(
+        `
+        SELECT session_id, authorization_status
+        FROM bot_private.sessions
+        WHERE authorization_status IN ('active', 'revoked')
+        ORDER BY slot NULLS LAST, created_at
+        `,
+    )
+
+    return result.rows
+}
+
+// Pending rows no running process is waiting on any more. The pairing timer
+// only lives as long as the process; a restart leaves these behind.
+export async function deleteStalePendingSessions(
+    minutes = 60,
+): Promise<number> {
+    const stale = await pool.query<{ session_id: string }>(
+        `
+        SELECT session_id
+        FROM bot_private.sessions
+        WHERE authorization_status = 'pending'
+          AND created_at < now() - ($1 || ' minutes')::interval
+        `,
+        [minutes],
+    )
+
+    for (const row of stale.rows) {
+        await deletePendingSession(row.session_id)
+    }
+
+    return stale.rows.length
+}
