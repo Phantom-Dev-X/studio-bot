@@ -19,6 +19,10 @@ export function getSession(sessionId) {
     return sessions.get(sessionId)
 }
 
+export function listSessions() {
+    return [...sessions.values()]
+}
+
 export function removeSession(sessionId) {
     sessions.delete(sessionId)
 }
