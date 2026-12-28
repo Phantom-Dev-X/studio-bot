@@ -1,20 +1,46 @@
-// The pairing welcome, exactly as the seller wrote it. Edit this file to change
-// the words; nothing else in the codebase holds a copy of them.
+// The pairing welcome. Edit these words only — nothing else holds a copy.
+//
+// Two hard WhatsApp limits shape this file:
+//   - a message carrying an image AND buttons holds at most 1024 characters
+//   - the full letter is longer than that, so it cannot ride with the picture
+// CONDENSED_WELCOME is what travels inside the card, under the image.
+// FULL_LETTER is the long version; set SEND_FULL_LETTER to true to also send it
+// as its own message before the card.
 
-// WhatsApp makes the first character of a line meaningful: a line beginning
-// with * is a bullet, not the opening of bold. These lines are meant to be bold,
-// so each gets an invisible zero-width space in front and nothing else changes
-// on the phone.
-const ZWSP = '\u200B'
+export const SEND_FULL_LETTER = false
 
-function protectLeadingAsterisks(text: string): string {
-    return text
-        .split('\n')
-        .map((line) => (line.startsWith('*') ? ZWSP + line : line))
-        .join('\n')
-}
+export const CONDENSED_WELCOME = `🎉 *YOUR BUSINESS JUST GOT A NEW COMPANION!*
 
-export const PAIRING_WELCOME = protectLeadingAsterisks(`✦━━━━━━━━━━━━━━━━━━━━✦
+Hello 👋 and congratulations on connecting your WhatsApp account to *Studio Index!*
+
+*I'm Eventide Omega.*
+Your intelligent AI business assistant — built to work alongside you and take the repetitive work off your hands.
+
+━━━━━━━━━━━━
+✧ *WHAT CAN I HELP YOU WITH?* ✧
+━━━━━━━━━━━━
+
+🛍️ *01 — PRODUCT MANAGEMENT*
+Add products, update prices, manage your catalogue. Just tell me.
+
+💬 *02 — CUSTOMER ASSISTANCE*
+I handle enquiries and the conversations your storefront starts.
+
+📊 *03 — BUSINESS INSIGHTS*
+Ask what's happening in your store. I'll make sense of it.
+
+✨ *04 — YOUR ASSISTANT*
+Everyday operations, made convenient.
+
+━━━━━━━━━━━━
+
+Your storefront is your digital space. Your dashboard is your control centre. And I'm right here on WhatsApp.
+
+*Let's get started.* Use the buttons below.
+
+_Studio Index × Eventide Omega_`
+
+export const FULL_LETTER = `✦━━━━━━━━━━━━━━━━━━━━✦
 *WELCOME TO STUDIO INDEX*
 *STUDIO INDEX × EVENTIDE OMEGA*
 ✦━━━━━━━━━━━━━━━━━━━━✦
@@ -80,14 +106,11 @@ Remember, you don't have to figure everything out at once. Just send me a messag
 ━━━━━━━━━━━━━━━━━━━━
 *STUDIO INDEX × EVENTIDE OMEGA*
 *Smarter Tools. Greater Possibilities.*
-━━━━━━━━━━━━━━━━━━━━`)
+━━━━━━━━━━━━━━━━━━━━`
 
-// Sent after the welcome, once the seller has read it.
-export const PAIRING_CHOICES = {
-    body: 'You are all set. Where would you like to start?',
-    buttons: [
-        { id: '.store', text: 'View my store' },
-        { id: '.dashboard', text: 'View dashboard' },
-        { id: '.menu', text: 'Open menu' },
-    ],
-}
+// The buttons of the card. Each id is a real command: tapping runs it.
+export const CARD_BUTTONS = [
+    { id: '.store', text: 'View my store' },
+    { id: '.dashboard', text: 'View dashboard' },
+    { id: '.menu', text: 'Open menu' },
+]

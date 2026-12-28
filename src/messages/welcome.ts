@@ -1,42 +1,30 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { BOT_MARKER, BOT } from '../bot/identity.ts'
-import { PAIRING_WELCOME, PAIRING_CHOICES } from '../bot/welcomeCopy.ts'
+import { BOT, BOT_MARKER } from '../bot/identity.ts'
+import {
+    CONDENSED_WELCOME,
+    CARD_BUTTONS,
+    FULL_LETTER,
+    SEND_FULL_LETTER,
+} from '../bot/welcomeCopy.ts'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const CARD_PATH = path.join(here, '..', '..', 'assets', 'brand', 'pairing-card.jpg')
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
-// The card is the greeting, the text is the letter, the buttons are the door.
-// Each step is wrapped: a greeting that fails must never make a successful
-// pairing look broken.
+// One card: the picture, the welcome, and three tappable commands. Everything
+// optional is wrapped — a greeting must never make a finished pairing look
+// broken.
 export async function sendPairingWelcome(socket: any, chatId: string): Promise<void> {
-    try {
-        await bootAnimation(socket, chatId)
-    } catch (error) {
-        console.error('Boot animation failed (continuing).', error)
+    // The long letter is off by default. Turn SEND_FULL_LETTER on to send it
+    // above the card as its own text message.
+    if (SEND_FULL_LETTER) {
+        try {
+            await socket.sendMessage(chatId, { text: FULL_LETTER })
+        } catch (error) {
+            console.error('Full letter failed (continuing).', error)
+        }
     }
-
-    try {
-        await socket.sendMessage(chatId, { text: BOT_MARKER + PAIRING_WELCOME })
-    } catch (error) {
-        console.error('Pairing welcome text failed.', error)
-    }
-
-    // One message: image header, short body, the brand, and three tappable
-    // buttons. This is the shape WhatsApp draws as a card.
-    const card = (media?: Buffer) => ({
-        replyButtons: {
-            header: media
-                ? { image: media, title: BOT.name }
-                : { title: BOT.name },
-            body: BOT_MARKER + PAIRING_CHOICES.body,
-            footer: BOT.footer,
-            buttons: PAIRING_CHOICES.buttons,
-        },
-    })
 
     const media = fs.existsSync(CARD_PATH) ? fs.readFileSync(CARD_PATH) : undefined
 
@@ -45,53 +33,40 @@ export async function sendPairingWelcome(socket: any, chatId: string): Promise<v
     }
 
     try {
-        await socket.sendMessage(chatId, card(media))
+        await socket.sendMessage(chatId, {
+            replyButtons: {
+                header: media
+                    ? { image: media, title: BOT.name }
+                    : { title: BOT.name },
+                body: CONDENSED_WELCOME,
+                footer: BOT.footer,
+                buttons: CARD_BUTTONS,
+            },
+        })
+
+        console.log('Pairing card sent.')
+        return
     } catch (error) {
-        // Buttons are an extra, not the message. If this phone or this Baileys
-        // will not draw them, the picture and the same three commands still go.
         console.error('Card with buttons failed, falling back.', error)
-
-        if (media) {
-            await socket
-                .sendMessage(chatId, { image: media })
-                .catch((imageError: any) => console.error('Card image failed.', imageError))
-        }
-
-        const lines = PAIRING_CHOICES.buttons
-            .map((button) => `- ${button.text}  ${'`'}${button.id}${'`'}`)
-            .join('\n')
-
-        await socket
-            .sendMessage(chatId, {
-                text: BOT_MARKER + `${PAIRING_CHOICES.body}\n\n${lines}`,
-            })
-            .catch((fallbackError: any) =>
-                console.error('Fallback text failed too.', fallbackError),
-            )
     }
+
+    // Fallback: a phone or a Baileys build that will not draw the card still
+    // gets the picture, the words, and the three commands as text.
+    if (media) {
+        await socket
+            .sendMessage(chatId, { image: media })
+            .catch((error: any) => console.error('Card image failed.', error))
+    }
+
+    const lines = CARD_BUTTONS.map((button) => `- ${button.text}  ${'`'}${button.id}${'`'}`).join('\n')
+
+    await socket
+        .sendMessage(chatId, { text: `${CONDENSED_WELCOME}\n\n${lines}` })
+        .catch((error: any) => console.error('Fallback text failed too.', error))
 }
 
-// Three frames in one message. It reads as the bot waking up rather than a
-// database row being written.
-async function bootAnimation(socket: any, chatId: string): Promise<void> {
-    const frames = [
-        '◢◤ EVENTIDE OMEGA ◥◣\n     waking up\n     ░░░░░░░░░░░░',
-        '◢◤ EVENTIDE OMEGA ◥◣\n     linking your number\n     ▓▓▓▓▓▓▓░░░░░',
-        '◢◤ EVENTIDE OMEGA ◥◣\n     online\n     ▓▓▓▓▓▓▓▓▓▓▓▓',
-    ]
-
-    const sent = await socket.sendMessage(chatId, { text: frames[0] })
-
-    for (const frame of frames.slice(1)) {
-        await wait(600)
-        await socket.sendMessage(chatId, { text: frame, edit: sent?.key })
-    }
-
-    await wait(500)
-
-    // Leave the chat clean: the greeting is about to arrive, the boot screen
-    // has done its job.
-    if (sent?.key) {
-        await socket.sendMessage(chatId, { delete: sent.key }).catch(() => {})
-    }
+// Kept for the tap path: the same welcome, without the picture, for chats where
+// an interactive message is the wrong shape.
+export async function sendWelcomeText(socket: any, chatId: string): Promise<void> {
+    await socket.sendMessage(chatId, { text: BOT_MARKER + CONDENSED_WELCOME })
 }
