@@ -1,6 +1,7 @@
 import { runCommand } from "./commandHandler.ts";
 import { sendMessage } from "./sendMessage.ts";
 import { continueSudo } from "../modules/employees/employee.commands.ts";
+import { readTapId } from "./taps.ts";
 import { isAiPaused } from "../modules/stores/store.status.ts";
 
 const BOT_MARKER = '\u200B\u2060\u200C\u200D\u2063'
@@ -19,7 +20,16 @@ export async function handleMessage(
         return
     }
 
-    const text = message.message.conversation
+    // A tapped quick reply carries its id where text would be. Feeding that id
+    // in as the text means a tap runs exactly the same path as typing it.
+    const tapped = readTapId(message.message)
+
+    if (tapped) {
+        console.log('[msg] button tap', { chatId, id: tapped })
+    }
+
+    const text = tapped
+        ?? message.message.conversation
         ?? message.message.extendedTextMessage?.text
 
     const isChannel = chatId.endsWith('@newsletter')
