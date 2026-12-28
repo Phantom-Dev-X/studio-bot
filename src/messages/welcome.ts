@@ -66,7 +66,7 @@ export async function sendPairingWelcome(
                 },
             })
 
-            console.log('Pairing card sent.', { sellerId, buttons: buttons.length })
+            console.log('Pairing card sent.', { sellerId, buttons: buttons.length, bodyChars: WELCOME_BODY.length })
             return
         } catch (error) {
             console.error('Card with link buttons failed, falling back.', error)
