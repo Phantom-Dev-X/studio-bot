@@ -20,36 +20,42 @@ export async function sendPairingWelcome(socket: any, chatId: string): Promise<v
     }
 
     try {
-        if (fs.existsSync(CARD_PATH)) {
-            await socket.sendMessage(chatId, {
-                image: fs.readFileSync(CARD_PATH),
-            })
-        } else {
-            console.error('Pairing card missing:', CARD_PATH)
-        }
-    } catch (error) {
-        console.error('Pairing card failed to send (continuing).', error)
-    }
-
-    try {
         await socket.sendMessage(chatId, { text: BOT_MARKER + PAIRING_WELCOME })
     } catch (error) {
         console.error('Pairing welcome text failed.', error)
     }
 
+    // One message: image header, short body, the brand, and three tappable
+    // buttons. This is the shape WhatsApp draws as a card.
+    const card = (media?: Buffer) => ({
+        replyButtons: {
+            header: media
+                ? { image: media, title: BOT.name }
+                : { title: BOT.name },
+            body: BOT_MARKER + PAIRING_CHOICES.body,
+            footer: BOT.footer,
+            buttons: PAIRING_CHOICES.buttons,
+        },
+    })
+
+    const media = fs.existsSync(CARD_PATH) ? fs.readFileSync(CARD_PATH) : undefined
+
+    if (!media) {
+        console.error('Pairing card missing:', CARD_PATH)
+    }
+
     try {
-        await socket.sendMessage(chatId, {
-            replyButtons: {
-                header: { title: BOT.name },
-                body: BOT_MARKER + PAIRING_CHOICES.body,
-                footer: BOT.footer,
-                buttons: PAIRING_CHOICES.buttons,
-            },
-        })
+        await socket.sendMessage(chatId, card(media))
     } catch (error) {
-        // Buttons are an extra, not the message. If this Baileys or this phone
-        // will not draw them, the same three commands go out as text.
-        console.error('Buttons failed, sending them as text.', error)
+        // Buttons are an extra, not the message. If this phone or this Baileys
+        // will not draw them, the picture and the same three commands still go.
+        console.error('Card with buttons failed, falling back.', error)
+
+        if (media) {
+            await socket
+                .sendMessage(chatId, { image: media })
+                .catch((imageError: any) => console.error('Card image failed.', imageError))
+        }
 
         const lines = PAIRING_CHOICES.buttons
             .map((button) => `- ${button.text}  ${'`'}${button.id}${'`'}`)

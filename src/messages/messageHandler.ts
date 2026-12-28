@@ -111,7 +111,7 @@ export async function handleMessage(
 
     // A way to see the greeting again while the words are still being written.
     // Primary only: it is the owner's own message to read, not an employee tool.
-    if (text === '.welcome' && session.role === 'primary') {
+    if ((text === '.testwlc' || text === '.welcome') && session.role === 'primary') {
         console.log('[msg] re-sending the pairing welcome', { chatId })
         await sendPairingWelcome(socket, chatId)
         return

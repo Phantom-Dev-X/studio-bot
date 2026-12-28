@@ -5,6 +5,7 @@ import {
     sudo,
     removeEmployee,
 } from '../modules/employees/employee.commands.ts'
+import { storefront, dashboard } from '../modules/stores/store.commands.ts'
 
 function menu(): string {
     return [
@@ -15,6 +16,8 @@ function menu(): string {
         '.listproducts .. your products',
         '.employees ..... who is connected',
         '.removeemployee  remove a connected account',
+        '.store ......... your storefront link',
+        '.dashboard ..... your dashboard link',
     ].join('\n')
 }
 
@@ -44,6 +47,11 @@ export async function runCommand(
             return removeEmployee(args, session)
         case '.ping':
             return '🏓 pong'
+        case '.store':
+            return storefront(session)
+        case '.dashboard':
+        case '.dash':
+            return dashboard(session)
 
         default:
             return 'Unknown command. Send .menu to see what this bot can do.'

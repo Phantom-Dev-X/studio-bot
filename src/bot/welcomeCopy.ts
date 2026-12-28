@@ -84,10 +84,10 @@ Remember, you don't have to figure everything out at once. Just send me a messag
 
 // Sent after the welcome, once the seller has read it.
 export const PAIRING_CHOICES = {
-    body: 'Where would you like to start?',
+    body: 'You are all set. Where would you like to start?',
     buttons: [
-        { id: '.menu', text: 'Menu' },
-        { id: '.ping', text: 'Test me' },
-        { id: '.listproducts', text: 'My products' },
+        { id: '.store', text: 'View my store' },
+        { id: '.dashboard', text: 'View dashboard' },
+        { id: '.menu', text: 'Open menu' },
     ],
 }
