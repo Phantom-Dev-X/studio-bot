@@ -16,8 +16,10 @@ async function main() {
 
     const rows = await findSessionsToStart()
 
+    // Zero sessions is a valid state now: the bot exists to wait for the first
+    // one. Throwing here would stop the pairing queue from ever starting.
     if (rows.length === 0) {
-        throw new Error('No sessions to start. Pair one first.')
+        console.log('No sessions to start yet. Waiting for the first pairing.')
     }
 
     // One failure must not stop the others: a single broken session used to
