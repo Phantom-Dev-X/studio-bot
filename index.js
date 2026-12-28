@@ -4,6 +4,7 @@ import {
 } from './src/sessions/session.repository.ts'
 import { startSession } from './src/sessions/sessionManager.js'
 import { startPairingQueue } from './src/sessions/pairingQueue.ts'
+import { reconcileStoreMirror } from './src/modules/stores/store.status.ts'
 
 async function main() {
     // Nothing is waiting on an abandoned pairing after a restart — clear them.
@@ -28,6 +29,18 @@ async function main() {
         } catch (error) {
             console.error(`Could not start ${row.session_id}:`, error.message)
         }
+    }
+
+    // No running primary session means the store is not connected — say so,
+    // whatever the dashboard was told last time.
+    try {
+        const cleared = await reconcileStoreMirror()
+
+        if (cleared > 0) {
+            console.log(`${cleared} store(s) marked disconnected: no running session.`)
+        }
+    } catch (error) {
+        console.error('Could not reconcile the store mirror:', error.message)
     }
 
     // The website writes rows; this watches them.
