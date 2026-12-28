@@ -78,12 +78,7 @@ export function attachSessionEvents(socket, session) {
     })
 
     socket.ev.on('messages.upsert', ({ type, messages }) => {
-        console.log('upsert:', type, messages.map((m) => ({
-            jid: m.key?.remoteJid,
-            fromMe: m.key?.fromMe,
-            hasBody: Boolean(m.message),
-            text: m.message?.conversation ?? m.message?.extendedTextMessage?.text,
-        })));
+        console.log('upsert:', type, `${messages.length} message(s)`);
 
         const now = Date.now()
         if (saveFailed) {

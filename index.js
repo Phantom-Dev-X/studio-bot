@@ -5,7 +5,6 @@ import {
 import { startSession } from './src/sessions/sessionManager.js'
 import { startPairingQueue } from './src/sessions/pairingQueue.ts'
 import { reconcileStoreMirror } from './src/modules/stores/store.status.ts'
-import { startConsole } from './src/cli/console.js'
 
 async function main() {
     // Nothing is waiting on an abandoned pairing after a restart — clear them.
@@ -48,9 +47,6 @@ async function main() {
 
     // The website writes rows; this watches them.
     startPairingQueue()
-
-    // Dev console: send a message from the terminal, without WhatsApp.
-    startConsole()
 
     console.log(`Bot up with ${rows.length} session(s). Watching for pairing requests.`)
 }
