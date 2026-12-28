@@ -16,9 +16,15 @@ const databaseCertificate = readFileSync(
 export const pool = new Pool({
     connectionString: process.env.STUDIO_INDEX_DATABASE_URL,
     max: 5,
+    idleTimeoutMillis: 10_000,
+    keepAlive: true,
 
     ssl: {
         ca: databaseCertificate,
         rejectUnauthorized: true,
     },
+})
+
+pool.on('error', (error) => {
+    console.error('An idle database connection dropped:', error.message)
 })

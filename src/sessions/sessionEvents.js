@@ -48,7 +48,11 @@ export function attachSessionEvents(socket, session) {
                 session.status = 'disconnected'
             }
 
-            console.log('WhatsApp session disconnected.')
+            console.log('WhatsApp session disconnected.', {
+                statusCode: reason ?? null,
+                kind: session.disconnectKind,
+                message: update.lastDisconnect?.error?.message,
+            });
         }
     })
 
