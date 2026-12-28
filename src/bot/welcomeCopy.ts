@@ -14,80 +14,48 @@ function protectLeadingAsterisks(text: string): string {
         .join('\n')
 }
 
-export const PAIRING_WELCOME = protectLeadingAsterisks(`✦━━━━━━━━━━━━━━━━━━━━✦
-*WELCOME TO STUDIO INDEX*
-*STUDIO INDEX × EVENTIDE OMEGA*
-✦━━━━━━━━━━━━━━━━━━━━✦
-
-🎉 *YOUR BUSINESS JUST GOT A NEW COMPANION!*
-
-Hello! 👋
-
-First, congratulations on successfully connecting your WhatsApp account to *Studio Index!*
-
-Allow me to introduce myself.
-
-*I'm Eventide Omega.*
-
-Your intelligent AI business assistant, built to work alongside you, understand your business, and make everyday business management a whole lot easier.
-
-I'm not just here to send automated replies. I'm here to help you manage your store, assist with your daily business activities, and take some of the repetitive work off your hands.
-
-━━━━━━━━━━━━━━━━━━━━
-✧ *WHAT CAN I HELP YOU WITH?* ✧
-━━━━━━━━━━━━━━━━━━━━
-
-🛍️ *01 — PRODUCT MANAGEMENT*
-
-Need to add new products, update prices, change product information, or manage your catalogue? You can simply communicate your requests to me.
-
-💬 *02 — CUSTOMER ASSISTANCE*
-
-I'll help handle customer enquiries, provide relevant product information, and assist with conversations initiated through your Studio Index storefront.
-
-📊 *03 — BUSINESS INSIGHTS*
-
-Want to understand what's happening in your store? I can help you access available business information and make sense of your business activity.
-
-✨ *04 — YOUR AI BUSINESS ASSISTANT*
-
-From everyday store operations to getting things organised, I'm here to make managing your business more convenient.
-
-━━━━━━━━━━━━━━━━━━━━
-✧ *A LITTLE ABOUT OUR PARTNERSHIP* ✧
-━━━━━━━━━━━━━━━━━━━━
-
-I'm powered by *Studio Index*, a platform built to give independent businesses the digital tools they need to establish an online presence and operate more efficiently.
-
-Together, we're making business management smarter, simpler, and more accessible.
-
-Your storefront is your digital space. Your dashboard is your control centre. And I'll be right here on WhatsApp whenever you need assistance.
-
-━━━━━━━━━━━━━━━━━━━━
-✧ *LET'S GET STARTED!* ✧
-━━━━━━━━━━━━━━━━━━━━
-
-I'm excited to begin working with you.
-
-You can explore your store and dashboard using the buttons below.
-
-Remember, you don't have to figure everything out at once. Just send me a message whenever you need help.
-
-*I'm Eventide Omega.*
-
-*Your business assistant. Your operational companion. A smarter way to manage your business.*
-
-━━━━━━━━━━━━━━━━━━━━
-*STUDIO INDEX × EVENTIDE OMEGA*
-*Smarter Tools. Greater Possibilities.*
-━━━━━━━━━━━━━━━━━━━━`)
+export const PAIRING_WELCOME = protectLeadingAsterisks(`> deleted this msg`)
 
 // Sent after the welcome, once the seller has read it.
 export const PAIRING_CHOICES = {
-    body: 'You are all set. Where would you like to start?',
+    body: `✧ *ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ sᴛᴜᴅɪᴏ ɪɴᴅᴇx* ✧
+> ✧ ʏᴏᴜʀ ʙᴜsɪɴᴇss ᴊᴜsᴛ ɢᴏᴛ ᴀ ɴᴇᴡ ᴄᴏᴍᴘᴀɴɪᴏɴ! ✧
+
+*ʜᴇʟʟᴏ!*, ᴄᴏɴɢʀᴀᴛᴜʟᴀᴛɪᴏɴs ᴏɴ sᴜᴄᴄᴇssғᴜʟʟʏ ᴄᴏɴɴᴇᴄᴛɪɴɢ ʏᴏᴜʀ ᴡʜᴀᴛsᴀᴘᴘ ᴛᴏ sᴛᴜᴅɪᴏ ɪɴᴅᴇx!😎
+
+ɪ'ᴍ *ᴇᴠᴇɴᴛɪᴅᴇ ᴏᴍᴇɢᴀ*, ʏᴏᴜʀ ɪɴᴛᴇʟʟɪɢᴇɴᴛ ᴀɪ ʙᴜsɪɴᴇss ᴀssɪsᴛᴀɴᴛ, ʙᴜɪʟᴛ ᴛᴏ ᴡᴏʀᴋ ᴀʟᴏɴɢsɪᴅᴇ ʏᴏᴜ ᴀɴᴅ ᴍᴀᴋᴇ ᴍᴀɴᴀɢɪɴɢ ʏᴏᴜʀ ʙᴜsɪɴᴇss ᴇᴀsɪᴇʀ.
+
+*✧ ʜᴇʀᴇ's ʜᴏᴡ ɪ ᴄᴀɴ ʜᴇʟᴘ*
+
+🛍️ *ᴘʀᴏᴅᴜᴄᴛ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ*
+ᴀᴅᴅ ᴘʀᴏᴅᴜᴄᴛs, ᴜᴘᴅᴀᴛᴇ ᴘʀɪᴄᴇs, ᴇᴅɪᴛ ɪɴғᴏʀᴍᴀᴛɪᴏɴ ᴀɴᴅ ᴍᴀɴᴀɢᴇ ʏᴏᴜʀ ᴄᴀᴛᴀʟᴏɢᴜᴇ ᴛʜʀᴏᴜɢʜ sɪᴍᴘʟᴇ ᴍᴇssᴀɢᴇs.
+
+💬 *ᴄᴜsᴛᴏᴍᴇʀ ᴀssɪsᴛᴀɴᴄᴇ*
+ɪ'ʟʟ ʜᴇʟᴘ ᴀɴsᴡᴇʀ ᴇɴǫᴜɪʀɪᴇs ᴀɴᴅ ᴘʀᴏᴠɪᴅᴇ ᴘʀᴏᴅᴜᴄᴛ ɪɴғᴏʀᴍᴀᴛɪᴏɴ ᴛᴏ ᴄᴜsᴛᴏᴍᴇʀs ᴠɪsɪᴛɪɴɢ ʏᴏᴜʀ sᴛᴏʀᴇғʀᴏɴᴛ.
+
+📊 *ʙᴜsɪɴᴇss ɪɴsɪɢʜᴛs*
+ɢᴇᴛ ᴜsᴇғᴜʟ ɪɴғᴏʀᴍᴀᴛɪᴏɴ ᴀʙᴏᴜᴛ ʏᴏᴜʀ sᴛᴏʀᴇ ᴀɴᴅ ᴜɴᴅᴇʀsᴛᴀɴᴅ ʏᴏᴜʀ ʙᴜsɪɴᴇss ᴀᴄᴛɪᴠɪᴛʏ.
+
+✨ *ᴇᴠᴇʀʏᴅᴀʏ ᴀssɪsᴛᴀɴᴄᴇ*
+ғʀᴏᴍ sᴛᴏʀᴇ ᴏᴘᴇʀᴀᴛɪᴏɴs ᴛᴏ ʀᴏᴜᴛɪɴᴇ ᴛᴀsᴋs, ɪ'ᴍ ʜᴇʀᴇ ᴛᴏ ᴛᴀᴋᴇ ʀᴇᴘᴇᴛɪᴛɪᴠᴇ ᴡᴏʀᴋ ᴏғғ ʏᴏᴜʀ ʜᴀɴᴅs.
+
+✧ ᴘᴏᴡᴇʀᴇᴅ ʙʏ *sᴛᴜᴅɪᴏ ɪɴᴅᴇx*
+
+ʏᴏᴜʀ sᴛᴏʀᴇғʀᴏɴᴛ ɪs ʏᴏᴜʀ ᴅɪɢɪᴛᴀʟ sᴘᴀᴄᴇ. ʏᴏᴜʀ ᴅᴀsʜʙᴏᴀʀᴅ ɪs ʏᴏᴜʀ ᴄᴏɴᴛʀᴏʟ ᴄᴇɴᴛʀᴇ. ᴀɴᴅ ɪ'ʟʟ ʙᴇ ʀɪɢʜᴛ ʜᴇʀᴇ ᴏɴ ᴡʜᴀᴛsᴀᴘᴘ ᴡʜᴇɴᴇᴠᴇʀ ʏᴏᴜ ɴᴇᴇᴅ ᴀssɪsᴛᴀɴᴄᴇ.
+
+*✦ ʟᴇᴛ's ɢᴇᴛ sᴛᴀʀᴛᴇᴅ! ✦*
+
+ᴇxᴘʟᴏʀᴇ ʏᴏᴜʀ sᴛᴏʀᴇ ᴀɴᴅ ᴅᴀsʜʙᴏᴀʀᴅ ᴜsɪɴɢ ᴛʜᴇ ʙᴜᴛᴛᴏɴs ʙᴇʟᴏᴡ. ᴡʜᴇɴᴇᴠᴇʀ ʏᴏᴜ ɴᴇᴇᴅ ʜᴇʟᴘ, ᴊᴜsᴛ sᴇɴᴅ ᴍᴇ ᴀ ᴍᴇssᴀɢᴇ.
+
+ɪ'ᴍ ᴇᴠᴇɴᴛɪᴅᴇ ᴏᴍᴇɢᴀ.
+_ʏᴏᴜʀ ʙᴜsɪɴᴇss ᴀssɪsᴛᴀɴᴛ. ʏᴏᴜʀ ᴏᴘᴇʀᴀᴛɪᴏɴᴀʟ ᴄᴏᴍᴘᴀɴɪᴏɴ. ᴀ sᴍᴀʀᴛᴇʀ ᴡᴀʏ ᴛᴏ ᴍᴀɴᴀɢᴇ ʏᴏᴜʀ ʙᴜsɪɴᴇss._
+
+sᴛᴜᴅɪᴏ ɪɴᴅᴇx × ᴇᴠᴇɴᴛɪᴅᴇ ᴏᴍᴇɢᴀ
+_sᴍᴀʀᴛᴇʀ ᴛᴏᴏʟs. ɢʀᴇᴀᴛᴇʀ ᴘᴏssɪʙɪʟɪᴛɪᴇs._
+    `,
     buttons: [
-        { id: '.store', text: 'View my store' },
-        { id: '.dashboard', text: 'View dashboard' },
-        { id: '.menu', text: 'Open menu' },
+        { id: '.dashboard', text: 'Open Dashboard' },
+        { id: '.store', text: 'My StoreFront' },
+        { id: '.menu', text: 'Open Menu' },
     ],
 }

@@ -13,25 +13,13 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 // Each step is wrapped: a greeting that fails must never make a successful
 // pairing look broken.
 export async function sendPairingWelcome(socket: any, chatId: string): Promise<void> {
-    try {
-        await bootAnimation(socket, chatId)
-    } catch (error) {
-        console.error('Boot animation failed (continuing).', error)
-    }
-
-    try {
-        await socket.sendMessage(chatId, { text: BOT_MARKER + PAIRING_WELCOME })
-    } catch (error) {
-        console.error('Pairing welcome text failed.', error)
-    }
-
     // One message: image header, short body, the brand, and three tappable
     // buttons. This is the shape WhatsApp draws as a card.
     const card = (media?: Buffer) => ({
         replyButtons: {
             header: media
-                ? { image: media, title: BOT.name }
-                : { title: BOT.name },
+                ? { image: media, title: '' }
+                : { title: '' },
             body: BOT_MARKER + PAIRING_CHOICES.body,
             footer: BOT.footer,
             buttons: PAIRING_CHOICES.buttons,
@@ -71,27 +59,3 @@ export async function sendPairingWelcome(socket: any, chatId: string): Promise<v
     }
 }
 
-// Three frames in one message. It reads as the bot waking up rather than a
-// database row being written.
-async function bootAnimation(socket: any, chatId: string): Promise<void> {
-    const frames = [
-        '◢◤ EVENTIDE OMEGA ◥◣\n     waking up\n     ░░░░░░░░░░░░',
-        '◢◤ EVENTIDE OMEGA ◥◣\n     linking your number\n     ▓▓▓▓▓▓▓░░░░░',
-        '◢◤ EVENTIDE OMEGA ◥◣\n     online\n     ▓▓▓▓▓▓▓▓▓▓▓▓',
-    ]
-
-    const sent = await socket.sendMessage(chatId, { text: frames[0] })
-
-    for (const frame of frames.slice(1)) {
-        await wait(600)
-        await socket.sendMessage(chatId, { text: frame, edit: sent?.key })
-    }
-
-    await wait(500)
-
-    // Leave the chat clean: the greeting is about to arrive, the boot screen
-    // has done its job.
-    if (sent?.key) {
-        await socket.sendMessage(chatId, { delete: sent.key }).catch(() => {})
-    }
-}

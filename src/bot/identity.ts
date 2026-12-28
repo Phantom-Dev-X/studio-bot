@@ -3,7 +3,7 @@
 export const BOT_MARKER = '\u200B\u2060\u200C\u200D\u2063'
 
 export const BOT = {
-    name: 'Eventide Omega',
+    name: '',
     brand: 'Studio Index × Eventide Omega',
     parent: 'Studio Index',
     tagline: 'Smarter Tools. Greater Possibilities.',
