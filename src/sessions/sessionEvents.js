@@ -37,6 +37,29 @@ export function attachSessionEvents(socket, session) {
                 session.status = 'connected'
             }
 
+            // The dashboard reads the connection from the website's database,
+            // so mirror it here — this is the only moment we know it is real.
+            session.whatsappId = socket.user?.id ?? session.whatsappId
+
+            if (session.sellerId && session.whatsappId) {
+                Promise.resolve()
+                    .then(() => markStoreConnected(session.sellerId, session.whatsappId))
+                    .then(() => {
+                        console.log('Store marked connected.', {
+                            sellerId: session.sellerId,
+                            whatsappId: session.whatsappId,
+                        })
+                    })
+                    .catch((error) => {
+                        console.error('Could not mark the store connected.', error)
+                    })
+            } else {
+                console.error('Connected but cannot mirror: missing seller or number.', {
+                    sellerId: session.sellerId,
+                    whatsappId: session.whatsappId,
+                })
+            }
+
             console.log('WhatsApp session connected.')
         }
 
