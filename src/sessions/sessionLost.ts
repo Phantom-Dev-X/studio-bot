@@ -1,5 +1,6 @@
 import { forgetSession } from './session.repository.ts'
 import { pool as studioPool } from '../database/studio-index-pg.ts'
+import { clearStoreConnection } from '../modules/stores/store.status.ts'
 
 // WhatsApp unlinked this device. Nothing about the session survives: the
 // credentials are dead, so the row and the auth rows are deleted, and the
@@ -27,6 +28,9 @@ export async function handleSessionLost(
         `,
         [seller],
     )
+
+    // The store is no longer connected, and the dashboard must stop saying it is.
+    await clearStoreConnection(seller)
 
     console.log(
         `Session ${sessionId} was unlinked by WhatsApp (${result.rowCount} request(s) closed).`,

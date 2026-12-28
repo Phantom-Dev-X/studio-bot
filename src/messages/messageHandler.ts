@@ -1,6 +1,9 @@
 import { runCommand } from "./commandHandler.ts";
 import { sendMessage } from "./sendMessage.ts";
 import { continueSudo } from "../modules/employees/employee.commands.ts";
+import { isAiPaused } from "../modules/stores/store.status.ts";
+
+const BOT_MARKER = '\u200B\u2060\u200C\u200D\u2063'
 
 export async function handleMessage(
     socket: any,
@@ -9,8 +12,10 @@ export async function handleMessage(
     session: any,
 ) {
     const chatId = message.key?.remoteJid
+    const fromMe = Boolean(message.key?.fromMe)
 
     if (!chatId || !message.message) {
+        console.log('[msg] dropped: no chat id or no body', { chatId, fromMe })
         return
     }
 
@@ -18,14 +23,16 @@ export async function handleMessage(
         ?? message.message.extendedTextMessage?.text
 
     const isChannel = chatId.endsWith('@newsletter')
-    const BOT_MARKER = '\u200B\u2060\u200C\u200D\u2063'
 
     if (text?.startsWith(BOT_MARKER)) {
+        console.log('[msg] dropped: our own reply came back')
         return
     }
 
     // Channel pathway: fromMe may be false.
     if (isChannel) {
+        console.log('[msg] channel message', { chatId, fromMe, text: text?.slice(0, 60) })
+
         if (text?.startsWith('> .')) {
             console.log('Channel command detected')
 
@@ -39,8 +46,17 @@ export async function handleMessage(
         return
     }
 
-    // Regular chat pathway: only accept our own messages.
+    // Someone else. The assistant is not built yet, but the pause switch is
+    // real, so this is the place it is honoured — and the log proves it.
     if (!message.key?.fromMe) {
+        const paused = session?.sellerId ? await isAiPaused(session.sellerId) : false
+
+        console.log('[msg] customer message', {
+            chatId,
+            text: text?.slice(0, 60),
+            ai: paused ? 'paused, staying silent' : 'would answer (assistant not built yet)',
+        })
+
         return
     }
 
@@ -54,6 +70,11 @@ export async function handleMessage(
         // Receipts, reactions and protocol messages carry no text. Never an answer.
         const answer = text ? await continueSudo(text, session) : null
 
+        console.log('[msg] sudo answer', {
+            text: text?.slice(0, 40),
+            answered: Boolean(answer),
+        })
+
         if (answer) {
             await sendMessage({ chatId, reply: answer, socket, BOT_MARKER, message, now })
         }
@@ -62,6 +83,11 @@ export async function handleMessage(
     }
 
     if (!text?.startsWith('.')) {
+        console.log('[msg] own message, not a command', {
+            chatId,
+            fromMe,
+            text: text?.slice(0, 60),
+        })
         return
     }
 
@@ -72,6 +98,7 @@ export async function handleMessage(
         return
     }
 
+    console.log('[msg] command', { text, chatId, role: session.role })
 
     let reply: string
 
@@ -91,4 +118,6 @@ export async function handleMessage(
         message,
         now,
     })
+
+    console.log('[msg] replied', { chatId })
 }

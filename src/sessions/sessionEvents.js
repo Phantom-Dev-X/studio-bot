@@ -1,6 +1,7 @@
 import { handleMessage } from '../messages/messageHandler.ts'
 import { classifyDisconnect } from './disconnect.js'
 import { handleSessionLost } from './sessionLost.ts'
+import { markStoreConnected } from '../modules/stores/store.status.ts'
 
 export function attachSessionEvents(socket, session) {
     let saveQueue = Promise.resolve()
@@ -54,15 +55,33 @@ export function attachSessionEvents(socket, session) {
     })
 
     socket.ev.on('messages.upsert', ({ type, messages }) => {
+        console.log('upsert:', type, messages.map((m) => ({
+            jid: m.key?.remoteJid,
+            fromMe: m.key?.fromMe,
+            hasBody: Boolean(m.message),
+            text: m.message?.conversation ?? m.message?.extendedTextMessage?.text,
+        })));
 
         const now = Date.now()
-        if (type !== 'notify' || saveFailed) {
+        if (saveFailed) {
             return
         }
 
-
         for (const message of messages) {
+            // 'notify' is a live message. 'append' is history, or a sync of the
+            // messages we sent ourselves — WhatsApp delivers self-chat that way
+            // on some builds. Only recent, self-sent appends are treated as
+            // live, otherwise a reconnect would replay months of commands.
+            if (type !== 'notify') {
+                const sentAt = Number(message.messageTimestamp) * 1000
+                const recent = Number.isFinite(sentAt) && now - sentAt < 60_000
+                const own = Boolean(message.key?.fromMe)
 
+                if (type !== 'append' || !own || !recent) {
+                    console.log('[msg] skipped upsert', { type, own, recent })
+                    continue
+                }
+            }
 
             handleMessage(socket, message, now, session).catch((error) => {
                 console.error('Could not handle an incoming message.', error)
