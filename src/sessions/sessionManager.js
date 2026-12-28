@@ -267,8 +267,12 @@ export async function startPairingSession(
 
             session.events = attachSessionEvents(session.socket, session)
 
+            // Reuses the listener that already works: waits for the QR event,
+            // requests a pairing code, hands it to onCode.
             attachPairingListener(session, phoneNumber, onCode, onError)
 
+            // The phone entered the code. The socket is live now — hand it back
+            // so the caller can activate the row and send the welcome.
             if (typeof onPaired === 'function') {
                 session.socket.ev.on('connection.update', ({ connection }) => {
                     if (connection !== 'open') {
@@ -279,6 +283,7 @@ export async function startPairingSession(
                         return
                     }
 
+                    // 'open' can fire more than once. Only activate once.
                     if (activationAsked) {
                         return
                     }
@@ -313,6 +318,15 @@ export async function startPairingSession(
 
                     reconnects += 1
                     console.log(`Reconnecting the pairing socket (${reconnects}/3).`)
+
+                    // Two sockets holding the same credentials is what makes
+                    // WhatsApp unlink a device, so close this one first.
+                    try {
+                        session.socket?.end?.(new Error('restart required'))
+                    } catch {
+                        // already closed — nothing to do
+                    }
+
                     openSocket()
                 },
             )

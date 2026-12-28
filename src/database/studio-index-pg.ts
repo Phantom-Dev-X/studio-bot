@@ -25,6 +25,8 @@ export const pool = new Pool({
     },
 })
 
+// An idle client has no query to fail, so this error has nowhere else to go.
+// Without a listener Node treats it as unhandled and the whole process exits.
 pool.on('error', (error) => {
     console.error('An idle database connection dropped:', error.message)
 })

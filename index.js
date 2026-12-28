@@ -4,6 +4,7 @@ import {
 } from './src/sessions/session.repository.ts'
 import { startSession } from './src/sessions/sessionManager.js'
 import { startPairingQueue } from './src/sessions/pairingQueue.ts'
+import { reconcileStoreMirror } from './src/modules/stores/store.status.ts'
 
 async function main() {
     // Nothing is waiting on an abandoned pairing after a restart — clear them.
@@ -14,9 +15,13 @@ async function main() {
     }
 
     const rows = await findSessionsToStart()
+
+    // Zero sessions is a valid state now: the bot exists to wait for the first
+    // one. Throwing here would stop the pairing queue from ever starting.
     if (rows.length === 0) {
         console.log('No sessions to start yet. Waiting for the first pairing.')
     }
+
     // One failure must not stop the others: a single broken session used to
     // be the whole bot.
     for (const row of rows) {
@@ -28,10 +33,22 @@ async function main() {
         }
     }
 
+    // No running primary session means the store is not connected — say so,
+    // whatever the dashboard was told last time.
+    try {
+        const cleared = await reconcileStoreMirror()
+
+        if (cleared > 0) {
+            console.log(`${cleared} store(s) marked disconnected: no running session.`)
+        }
+    } catch (error) {
+        console.error('Could not reconcile the store mirror:', error.message)
+    }
+
     // The website writes rows; this watches them.
     startPairingQueue()
 
-    console.log(`Bot up with ${rows.length} session(s).`)
+    console.log(`Bot up with ${rows.length} session(s). Watching for pairing requests.`)
 }
 
 main().catch((error) => {

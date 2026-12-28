@@ -8,7 +8,6 @@ import {
 } from './session.repository.ts'
 import { endSession, startPairingSession } from './sessionManager.js'
 
-
 if (
     !process.env.STUDIO_INDEX_SUPABASE_URL ||
     !process.env.STUDIO_INDEX_SERVICE_ROLE_KEY
@@ -19,9 +18,10 @@ if (
 }
 
 // A request nobody finished is closed after this long.
-const EXPIRE_AFTER_MINUTES = 10;
+const EXPIRE_AFTER_MINUTES = 10
+
 // Housekeeping only — closes abandoned requests. Not a request poll.
-const SWEEP_MS = 60_000;
+const SWEEP_MS = 60_000
 
 const studio = createClient(
     process.env.STUDIO_INDEX_SUPABASE_URL,
@@ -34,8 +34,6 @@ interface WaitingRequest {
     seller_id: string
     phone_number: string
 }
-
-
 
 async function markCodeReady(id: string, code: string): Promise<void> {
     const { error } = await studio
@@ -77,8 +75,6 @@ async function markFailed(id: string, message: string): Promise<void> {
         console.error('Could not mark the request failed.', error)
     }
 }
-
-
 
 // Only one caller ever wins this. The row itself is the lock.
 async function claim(row: WaitingRequest, sessionId: string): Promise<boolean> {
@@ -163,9 +159,6 @@ async function handleRequest(row: WaitingRequest): Promise<void> {
     }
 }
 
-
-
-
 // ── catching up, and housekeeping ──────────────────────────────────────
 
 // Anything the socket told us about is re-read here. Payloads are not
@@ -219,7 +212,6 @@ async function expireStaleRequests(): Promise<void> {
         }
     }
 }
-
 
 export function startPairingQueue(): void {
     studio

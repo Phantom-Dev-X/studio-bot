@@ -268,3 +268,27 @@ export async function deleteStalePendingSessions(
 
     return stale.rows.length
 }
+
+// A device WhatsApp unlinked cannot be used again: its credentials are dead.
+// The row has to go with them, or every boot retries a session that can never
+// open — and the seller can never pair that number again.
+export async function forgetSession(sessionId: string): Promise<string | null> {
+    const deleted = await pool.query<{ seller_id: string }>(
+        `
+        DELETE FROM bot_private.sessions
+        WHERE session_id = $1
+        RETURNING seller_id
+        `,
+        [sessionId],
+    )
+
+    await pool.query(
+        `
+        DELETE FROM bot_private.auth_entries
+        WHERE session_id = $1
+        `,
+        [sessionId],
+    )
+
+    return deleted.rows[0]?.seller_id ?? null
+}
