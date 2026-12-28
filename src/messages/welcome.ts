@@ -1,29 +1,50 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { BOT, BOT_MARKER } from '../bot/identity.ts'
-import {
-    CONDENSED_WELCOME,
-    CARD_BUTTONS,
-    FULL_LETTER,
-    SEND_FULL_LETTER,
-} from '../bot/welcomeCopy.ts'
+import { BOT } from '../bot/identity.ts'
+import { WELCOME_BODY, LINK_BUTTON_TEXT } from '../bot/welcomeCopy.ts'
+import { findStoreLinks } from '../modules/stores/store.links.ts'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const CARD_PATH = path.join(here, '..', '..', 'assets', 'brand', 'pairing-card.jpg')
 
-// One card: the picture, the welcome, and three tappable commands. Everything
-// optional is wrapped — a greeting must never make a finished pairing look
-// broken.
-export async function sendPairingWelcome(socket: any, chatId: string): Promise<void> {
-    // The long letter is off by default. Turn SEND_FULL_LETTER on to send it
-    // above the card as its own text message.
-    if (SEND_FULL_LETTER) {
-        try {
-            await socket.sendMessage(chatId, { text: FULL_LETTER })
-        } catch (error) {
-            console.error('Full letter failed (continuing).', error)
-        }
+interface LinkButton {
+    type: 'cta_url'
+    text: string
+    url: string
+}
+
+// One message: the picture, the welcome, the brand, and up to two link buttons.
+// The buttons open the seller's own pages inside WhatsApp's in-app browser.
+//
+// Everything is wrapped. A greeting is a courtesy — it must never be able to
+// make a pairing that already succeeded look broken.
+export async function sendPairingWelcome(
+    socket: any,
+    chatId: string,
+    sellerId: string,
+): Promise<void> {
+    const links = await findStoreLinks(sellerId).catch((error) => {
+        console.error('Could not read the store links for the welcome.', error)
+        return null
+    })
+
+    const buttons: LinkButton[] = []
+
+    if (links?.storefront) {
+        buttons.push({
+            type: 'cta_url',
+            text: LINK_BUTTON_TEXT.storefront,
+            url: links.storefront,
+        })
+    }
+
+    if (links?.dashboard) {
+        buttons.push({
+            type: 'cta_url',
+            text: LINK_BUTTON_TEXT.dashboard,
+            url: links.dashboard,
+        })
     }
 
     const media = fs.existsSync(CARD_PATH) ? fs.readFileSync(CARD_PATH) : undefined
@@ -32,41 +53,40 @@ export async function sendPairingWelcome(socket: any, chatId: string): Promise<v
         console.error('Pairing card missing:', CARD_PATH)
     }
 
-    try {
-        await socket.sendMessage(chatId, {
-            replyButtons: {
-                header: media
-                    ? { image: media, title: BOT.name }
-                    : { title: BOT.name },
-                body: CONDENSED_WELCOME,
-                footer: BOT.footer,
-                buttons: CARD_BUTTONS,
-            },
-        })
+    // No links and no picture is not worth an interactive message: text alone,
+    // with the URLs written out, is clearer than a card with nothing on it.
+    if (media && buttons.length > 0) {
+        try {
+            await socket.sendMessage(chatId, {
+                interactive: {
+                    header: { image: media },
+                    body: WELCOME_BODY,
+                    footer: BOT.footer,
+                    nativeFlow: { buttons },
+                },
+            })
 
-        console.log('Pairing card sent.')
-        return
-    } catch (error) {
-        console.error('Card with buttons failed, falling back.', error)
+            console.log('Pairing card sent.', { sellerId, buttons: buttons.length })
+            return
+        } catch (error) {
+            console.error('Card with link buttons failed, falling back.', error)
+        }
     }
 
-    // Fallback: a phone or a Baileys build that will not draw the card still
-    // gets the picture, the words, and the three commands as text.
+    // Fallback, still one message: the picture with the words as its caption,
+    // and every URL spelled out so nothing is lost when buttons cannot draw.
+    const written = buttons.map((button) => `${button.text}: ${button.url}`).join('\n')
+    const caption = written ? `${WELCOME_BODY}\n\n${written}` : WELCOME_BODY
+
     if (media) {
         await socket
-            .sendMessage(chatId, { image: media })
+            .sendMessage(chatId, { image: media, caption })
             .catch((error: any) => console.error('Card image failed.', error))
+
+        return
     }
 
-    const lines = CARD_BUTTONS.map((button) => `- ${button.text}  ${'`'}${button.id}${'`'}`).join('\n')
-
     await socket
-        .sendMessage(chatId, { text: `${CONDENSED_WELCOME}\n\n${lines}` })
-        .catch((error: any) => console.error('Fallback text failed too.', error))
-}
-
-// Kept for the tap path: the same welcome, without the picture, for chats where
-// an interactive message is the wrong shape.
-export async function sendWelcomeText(socket: any, chatId: string): Promise<void> {
-    await socket.sendMessage(chatId, { text: BOT_MARKER + CONDENSED_WELCOME })
+        .sendMessage(chatId, { text: caption })
+        .catch((error: any) => console.error('Welcome text failed.', error))
 }

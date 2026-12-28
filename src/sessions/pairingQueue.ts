@@ -156,7 +156,7 @@ async function handleRequest(row: WaitingRequest): Promise<void> {
                 // The greeting is a courtesy, never a dependency. It runs after
                 // the pairing is already saved, and it cannot undo any of it.
                 try {
-                    await sendPairingWelcome(paired.socket, jid)
+                    await sendPairingWelcome(paired.socket, jid, row.seller_id)
                 } catch (error) {
                     console.error('Could not send the pairing welcome.', error)
                 }

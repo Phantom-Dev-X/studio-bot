@@ -113,7 +113,7 @@ export async function handleMessage(
     // Primary only: it is the owner's own message to read, not an employee tool.
     if ((text === '.testwlc' || text === '.welcome') && session.role === 'primary') {
         console.log('[msg] re-sending the pairing welcome', { chatId })
-        await sendPairingWelcome(socket, chatId)
+        await sendPairingWelcome(socket, chatId, session.sellerId)
         return
     }
 
