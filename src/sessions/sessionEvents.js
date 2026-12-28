@@ -1,5 +1,6 @@
 import { handleMessage } from '../messages/messageHandler.ts'
 import { classifyDisconnect } from './disconnect.js'
+import { handleSessionLost } from './sessionLost.ts'
 
 export function attachSessionEvents(socket, session) {
     let saveQueue = Promise.resolve()

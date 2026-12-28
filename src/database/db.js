@@ -16,9 +16,17 @@ const databaseCertificate = readFileSync(
 export const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
     max: 5,
+    idleTimeoutMillis: 10_000,
+    keepAlive: true,
 
     ssl: {
         ca: databaseCertificate,
         rejectUnauthorized: true,
     },
+})
+
+// An idle client has no query to fail, so this error has nowhere else to go.
+// Without a listener Node treats it as unhandled and the whole process exits.
+pool.on('error', (error) => {
+    console.error('An idle database connection dropped:', error.message)
 })

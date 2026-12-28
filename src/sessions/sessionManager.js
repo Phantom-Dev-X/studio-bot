@@ -1,5 +1,5 @@
 import { createPostgresAuthState } from './authState.js'
-import makeWASocket from '@whiskeysockets/baileys'
+import makeWASocket, { DisconnectReason } from '@whiskeysockets/baileys'
 import { attachSessionEvents } from './sessionEvents.js'
 import { attachPairingListener } from './pairing.js'
 import { findSessionById } from './session.repository.ts'
@@ -248,48 +248,91 @@ export async function startPairingSession(
 
     addSession(sessionId, session)
 
+    let activationAsked = false
+    let reconnects = 0
+
     try {
+        // Created once: every socket below shares this credentials object.
         session.auth = await createPostgresAuthState(sessionId)
 
-        session.socket = makeWASocket({
-            auth: session.auth.state,
-            logger: pino({ level: 'silent' }),
-        })
-
-        session.events = attachSessionEvents(session.socket, session)
-
-        // Reuses the listener that already works: waits for the QR event,
-        // requests a pairing code, hands it to onCode.
-        attachPairingListener(session, phoneNumber, onCode, onError)
-
-
-        // The phone entered the code. The socket is live now — hand it back so
-        // the caller can activate the row and send the welcome.
-        if (typeof onPaired === 'function') {
-            let activationAsked = false
-
-            session.socket.ev.on('connection.update', ({ connection }) => {
-                if (connection !== 'open') {
-                    return
-                }
-
-                if (!session.auth.state.creds.registered) {
-                    return
-                }
-
-                // 'open' can fire more than once. Only activate once.
-                if (activationAsked) {
-                    return
-                }
-
-                activationAsked = true
-
-                Promise.resolve(onPaired(session)).catch((error) => {
-                    console.error('Could not activate the paired session.', error)
-                })
+        // A pairing socket is told to restart at the exact moment the phone
+        // accepts the code (statusCode 515). Reconnect, or the pairing is
+        // dropped: the row stays "code_ready" and the sweep later deletes a
+        // session that is holding real credentials.
+        const openSocket = () => {
+            session.socket = makeWASocket({
+                auth: session.auth.state,
+                logger: pino({ level: 'silent' }),
             })
+
+            session.events = attachSessionEvents(session.socket, session)
+
+            // Reuses the listener that already works: waits for the QR event,
+            // requests a pairing code, hands it to onCode.
+            attachPairingListener(session, phoneNumber, onCode, onError)
+
+            // The phone entered the code. The socket is live now — hand it back
+            // so the caller can activate the row and send the welcome.
+            if (typeof onPaired === 'function') {
+                session.socket.ev.on('connection.update', ({ connection }) => {
+                    if (connection !== 'open') {
+                        return
+                    }
+
+                    if (!session.auth.state.creds.registered) {
+                        return
+                    }
+
+                    // 'open' can fire more than once. Only activate once.
+                    if (activationAsked) {
+                        return
+                    }
+
+                    activationAsked = true
+
+                    Promise.resolve(onPaired(session)).catch((error) => {
+                        console.error('Could not activate the paired session.', error)
+                    })
+                })
+            }
+
+            session.socket.ev.on(
+                'connection.update',
+                ({ connection, lastDisconnect }) => {
+                    if (connection !== 'close') {
+                        return
+                    }
+
+                    const reason = lastDisconnect?.error?.output?.statusCode
+
+                    // Only "restart required" is worth another attempt. A
+                    // logged-out socket must not loop forever.
+                    if (reason !== DisconnectReason.restartRequired) {
+                        return
+                    }
+
+                    if (reconnects >= 3) {
+                        console.error('Gave up reconnecting the pairing socket.')
+                        return
+                    }
+
+                    reconnects += 1
+                    console.log(`Reconnecting the pairing socket (${reconnects}/3).`)
+
+                    // Two sockets holding the same credentials is what makes
+                    // WhatsApp unlink a device, so close this one first.
+                    try {
+                        session.socket?.end?.(new Error('restart required'))
+                    } catch {
+                        // already closed — nothing to do
+                    }
+
+                    openSocket()
+                },
+            )
         }
 
+        openSocket()
 
         return session
     } catch (error) {

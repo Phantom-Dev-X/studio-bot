@@ -3,6 +3,7 @@ import {
     findSessionsToStart,
 } from './src/sessions/session.repository.ts'
 import { startSession } from './src/sessions/sessionManager.js'
+import { startPairingQueue } from './src/sessions/pairingQueue.ts'
 
 async function main() {
     // Nothing is waiting on an abandoned pairing after a restart — clear them.
@@ -29,7 +30,10 @@ async function main() {
         }
     }
 
-    console.log(`Bot up with ${rows.length} session(s).`)
+    // The website writes rows; this watches them.
+    startPairingQueue()
+
+    console.log(`Bot up with ${rows.length} session(s). Watching for pairing requests.`)
 }
 
 main().catch((error) => {
