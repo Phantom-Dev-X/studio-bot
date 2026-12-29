@@ -5,8 +5,6 @@ import { BOT, BOT_MARKER } from '../bot/identity.ts'
 import {
     CONDENSED_WELCOME,
     CARD_BUTTONS,
-    FULL_LETTER,
-    SEND_FULL_LETTER,
 } from '../bot/welcomeCopy.ts'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -16,15 +14,6 @@ const CARD_PATH = path.join(here, '..', '..', 'assets', 'brand', 'pairing-card.j
 // optional is wrapped — a greeting must never make a finished pairing look
 // broken.
 export async function sendPairingWelcome(socket: any, chatId: string): Promise<void> {
-    // The long letter is off by default. Turn SEND_FULL_LETTER on to send it
-    // above the card as its own text message.
-    if (SEND_FULL_LETTER) {
-        try {
-            await socket.sendMessage(chatId, { text: FULL_LETTER })
-        } catch (error) {
-            console.error('Full letter failed (continuing).', error)
-        }
-    }
 
     const media = fs.existsSync(CARD_PATH) ? fs.readFileSync(CARD_PATH) : undefined
 
@@ -36,8 +25,8 @@ export async function sendPairingWelcome(socket: any, chatId: string): Promise<v
         await socket.sendMessage(chatId, {
             replyButtons: {
                 header: media
-                    ? { image: media, title: BOT.name }
-                    : { title: BOT.name },
+                    ? { image: media, title: '' }
+                    : { title: '' },
                 body: CONDENSED_WELCOME,
                 footer: BOT.footer,
                 buttons: CARD_BUTTONS,

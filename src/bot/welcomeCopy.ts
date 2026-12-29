@@ -7,106 +7,125 @@
 // FULL_LETTER is the long version; set SEND_FULL_LETTER to true to also send it
 // as its own message before the card.
 
-export const SEND_FULL_LETTER = false
+export const CONDENSED_WELCOME = `┏━━━━━━━━━━━━━━━━━━┓
+┃✦ 𝗪ᴇʟᴄᴏᴍᴇ ᴛᴏ sᴛᴜᴅɪᴏ ɪɴᴅᴇx ✦
+┣━━━━━━━━━━━━━━━━━━┫
+> 𝗬ᴏᴜʀ ʙᴜsɪɴᴇss ᴊᴜsᴛ ɢᴏᴛ ᴀ ɴᴇᴡ ᴄᴏᴍᴘᴀɴɪᴏɴ!
+┃
+┃     ʜᴇʟʟᴏ! 😉
+┃
+┃  ғɪʀsᴛ, ᴄᴏɴɢʀᴀᴛᴜʟᴀᴛɪᴏɴs ᴏɴ
+┃  sᴜᴄᴄᴇssғᴜʟʟʏ ᴄᴏɴɴᴇᴄᴛɪɴɢ
+┃  ʏᴏᴜʀ ᴡʜᴀᴛsᴀᴘᴘ ᴀᴄᴄᴏᴜɴᴛ
+┃  ᴛᴏ sᴛᴜᴅɪᴏ ɪɴᴅᴇx!
+┃
+┃  ᴀʟʟᴏᴡ ᴍᴇ ᴛᴏ ɪɴᴛʀᴏᴅᴜᴄᴇ
+┃  ᴍʏsᴇʟғ.
+┃
+┃  *ɪ'ᴍ ᴇᴠᴇɴᴛɪᴅᴇ ᴏᴍᴇɢᴀ.*
+┃  ʏᴏᴜʀ ɪɴᴛᴇʟʟɪɢᴇɴᴛ ᴀɪ
+┃  ʙᴜsɪɴᴇss ᴀssɪsᴛᴀɴᴛ, ʙᴜɪʟᴛ
+┃  ᴛᴏ ᴡᴏʀᴋ ᴀʟᴏɴɢsɪᴅᴇ ʏᴏᴜ,
+┃  ᴜɴᴅᴇʀsᴛᴀɴᴅ ʏᴏᴜʀ ʙᴜsɪɴᴇss,
+┃  ᴀɴᴅ ᴍᴀᴋᴇ ᴇᴠᴇʀʏᴅᴀʏ
+┃  ᴍᴀɴᴀɢᴇᴍᴇɴᴛ ᴇᴀsɪᴇʀ.
+┃
+┃  ɪ'ᴍ ɴᴏᴛ ᴊᴜsᴛ ʜᴇʀᴇ ᴛᴏ sᴇɴᴅ
+┃  ᴀᴜᴛᴏᴍᴀᴛᴇᴅ ʀᴇᴘʟɪᴇs. ɪ'ᴍ
+┃  ʜᴇʀᴇ ᴛᴏ ʜᴇʟᴘ ᴍᴀɴᴀɢᴇ
+┃  ʏᴏᴜʀ sᴛᴏʀᴇ, ᴀssɪsᴛ ᴡɪᴛʜ
+┃  ᴅᴀɪʟʏ ᴀᴄᴛɪᴠɪᴛɪᴇs, ᴀɴᴅ
+┃  ᴛᴀᴋᴇ ʀᴇᴘᴇᴛɪᴛɪᴠᴇ ᴡᴏʀᴋ
+┃  ᴏғғ ʏᴏᴜʀ ʜᴀɴᴅs.
+┃
+┣━━━━━━━━━━━━━━━━━┫
+┃
+┃  ✦ *𝗪ʜᴀᴛ ᴄᴀɴ ɪ ʜᴇʟᴘ ʏᴏᴜ ᴡɪᴛʜ?*
+┃
+┃ *01 — ᴘʀᴏᴅᴜᴄᴛ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ*
+┃  ɴᴇᴇᴅ ᴛᴏ ᴀᴅᴅ ᴘʀᴏᴅᴜᴄᴛs,
+┃  ᴜᴘᴅᴀᴛᴇ ᴘʀɪᴄᴇs, ᴄʜᴀɴɢᴇ
+┃  ɪɴғᴏʀᴍᴀᴛɪᴏɴ, ᴏʀ ᴍᴀɴᴀɢᴇ
+┃  ʏᴏᴜʀ ᴄᴀᴛᴀʟᴏɢᴜᴇ? sɪᴍᴘʟʏ
+┃  ᴛᴇʟʟ ᴍᴇ ᴡʜᴀᴛ ʏᴏᴜ ɴᴇᴇᴅ.
+┃
+┃ *02 — ᴄᴜsᴛᴏᴍᴇʀ ᴀssɪsᴛᴀɴᴄᴇ*
+┃  ɪ'ʟʟ ʜᴇʟᴘ ʜᴀɴᴅʟᴇ ᴄᴜsᴛᴏᴍᴇʀ
+┃  ᴇɴǫᴜɪʀɪᴇs, ᴘʀᴏᴠɪᴅᴇ
+┃  ᴘʀᴏᴅᴜᴄᴛ ɪɴғᴏʀᴍᴀᴛɪᴏɴ, ᴀɴᴅ
+┃  ᴀssɪsᴛ ᴡɪᴛʜ sᴛᴏʀᴇғʀᴏɴᴛ
+┃  ᴄᴏɴᴠᴇʀsᴀᴛɪᴏɴs.
+┃
+┃ *03 — ʙᴜsɪɴᴇss ɪɴsɪɢʜᴛs*
+┃  ᴡᴀɴᴛ ᴛᴏ ᴜɴᴅᴇʀsᴛᴀɴᴅ
+┃  ᴡʜᴀᴛ's ʜᴀᴘᴘᴇɴɪɴɢ ɪɴ
+┃  ʏᴏᴜʀ sᴛᴏʀᴇ? ɪ ᴄᴀɴ ʜᴇʟᴘ
+┃  ʏᴏᴜ ᴀᴄᴄᴇss ᴀɴᴅ ᴜɴᴅᴇʀsᴛᴀɴᴅ
+┃  ʏᴏᴜʀ ʙᴜsɪɴᴇss ᴀᴄᴛɪᴠɪᴛʏ.
+┃
+┃ *04 — ʏᴏᴜʀ ᴀɪ ʙᴜsɪɴᴇss ᴀssɪsᴛᴀɴᴛ*
+┃   ғʀᴏᴍ ᴅᴀɪʟʏ sᴛᴏʀᴇ
+┃  ᴏᴘᴇʀᴀᴛɪᴏɴs ᴛᴏ ɢᴇᴛᴛɪɴɢ
+┃  ᴛʜɪɴɢs ᴏʀɢᴀɴɪsᴇᴅ, ɪ'ᴍ ʜᴇʀᴇ
+┃  ᴛᴏ ᴍᴀᴋᴇ ᴍᴀɴᴀɢɪɴɢ ʏᴏᴜʀ
+┃  ʙᴜsɪɴᴇss ᴍᴏʀᴇ ᴄᴏɴᴠᴇɴɪᴇɴᴛ.
+┃  
+┣━━━━━━━━━━━━━━━━━┫
+┃
+┃  ✦ *𝗔 ʟɪᴛᴛʟᴇ ᴀʙᴏᴜᴛ ᴏᴜʀ                   ┃      ᴘᴀʀᴛɴᴇʀsʜɪᴘ*
+┃     
+┃  ɪ'ᴍ ᴘᴏᴡᴇʀᴇᴅ ʙʏ *sᴛᴜᴅɪᴏ
+┃  ɪɴᴅᴇx*, ᴀ ᴘʟᴀᴛғᴏʀᴍ ʙᴜɪʟᴛ
+┃  ᴛᴏ ɢɪᴠᴇ ɪɴᴅᴇᴘᴇɴᴅᴇɴᴛ
+┃  ʙᴜsɪɴᴇssᴇs ᴛʜᴇ ᴅɪɢɪᴛᴀʟ
+┃  ᴛᴏᴏʟs ᴛʜᴇʏ ɴᴇᴇᴅ ᴛᴏ ᴇsᴛᴀʙʟɪsʜ
+┃  ᴀɴ ᴏɴʟɪɴᴇ ᴘʀᴇsᴇɴᴄᴇ ᴀɴᴅ
+┃  ᴏᴘᴇʀᴀᴛᴇ ᴇғғɪᴄɪᴇɴᴛʟʏ.
+┃
+┃  ᴛᴏɢᴇᴛʜᴇʀ, ᴡᴇ'ʀᴇ ᴍᴀᴋɪɴɢ
+┃  ʙᴜsɪɴᴇss ᴍᴀɴᴀɢᴇᴍᴇɴᴛ
+┃  sᴍᴀʀᴛᴇʀ, sɪᴍᴘʟᴇʀ, ᴀɴᴅ
+┃  ᴍᴏʀᴇ ᴀᴄᴄᴇssɪʙʟᴇ.
+┃
+┃  ʏᴏᴜʀ sᴛᴏʀᴇғʀᴏɴᴛ ɪs ʏᴏᴜʀ
+┃  ᴅɪɢɪᴛᴀʟ sᴘᴀᴄᴇ. ʏᴏᴜʀ
+┃  ᴅᴀsʜʙᴏᴀʀᴅ ɪs ʏᴏᴜʀ
+┃  ᴄᴏɴᴛʀᴏʟ ᴄᴇɴᴛʀᴇ. ᴀɴᴅ ɪ'ʟʟ
+┃  ʙᴇ ʀɪɢʜᴛ ʜᴇʀᴇ ᴏɴ
+┃  ᴡʜᴀᴛsᴀᴘᴘ ᴡʜᴇɴᴇᴠᴇʀ ʏᴏᴜ
+┃  ɴᴇᴇᴅ ᴀssɪsᴛᴀɴᴄᴇ.
+┃
+┣━━━━━━━━━━━━━━━━━┫
+┃
+┃  ✦ *𝗟ᴇᴛ's ɢᴇᴛ sᴛᴀʀᴛᴇᴅ!*
+┃
+┃  ɪ'ᴍ ᴇxᴄɪᴛᴇᴅ ᴛᴏ ʙᴇɢɪɴ
+┃  ᴡᴏʀᴋɪɴɢ ᴡɪᴛʜ ʏᴏᴜ.
+┃
+┃  ᴇxᴘʟᴏʀᴇ ʏᴏᴜʀ sᴛᴏʀᴇ ᴀɴᴅ
+┃  ᴅᴀsʜʙᴏᴀʀᴅ ᴜsɪɴɢ ᴛʜᴇ
+┃  ʙᴜᴛᴛᴏɴs ʙᴇʟᴏᴡ.
+┃
+┃  ʀᴇᴍᴇᴍʙᴇʀ, ʏᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ
+┃  ᴛᴏ ғɪɢᴜʀᴇ ᴇᴠᴇʀʏᴛʜɪɴɢ
+┃  ᴏᴜᴛ ᴀᴛ ᴏɴᴄᴇ. ᴊᴜsᴛ sᴇɴᴅ
+┃  ᴍᴇ ᴀ ᴍᴇssᴀɢᴇ ᴡʜᴇɴᴇᴠᴇʀ
+┃  ʏᴏᴜ ɴᴇᴇᴅ ʜᴇʟᴘ.
+┃
+┃  *ɪ'ᴍ ᴇᴠᴇɴᴛɪᴅᴇ ᴏᴍᴇɢᴀ.*
+┃  ʏᴏᴜʀ ʙᴜsɪɴᴇss ᴀssɪsᴛᴀɴᴛ.
+┃  ʏᴏᴜʀ ᴏᴘᴇʀᴀᴛɪᴏɴᴀʟ
+┃  ᴄᴏᴍᴘᴀɴɪᴏɴ. ᴀ sᴍᴀʀᴛᴇʀ ᴡᴀʏ
+┃  ᴛᴏ ᴍᴀɴᴀɢᴇ ʏᴏᴜʀ ʙᴜsɪɴᴇss.
+┃
+┣━━━━━━━━━━━━━━━━━┫
+┃  *sᴛᴜᴅɪᴏ ɪɴᴅᴇx × ᴇᴠᴇɴᴛɪᴅᴇ         ┃              ᴏᴍᴇɢᴀ*
+┃  _sᴍᴀʀᴛᴇʀ ᴛᴏᴏʟs. ɢʀᴇᴀᴛᴇʀ_
+┃      _ᴘᴏssɪʙɪʟɪᴛɪᴇs._
+┗━━━━━━━━━━━━━━━━━┛
+`
 
-export const CONDENSED_WELCOME = `🎉 *YOUR BUSINESS JUST GOT A NEW COMPANION!*
 
-Hello 👋 and congratulations on connecting your WhatsApp account to *Studio Index!*
-
-*I'm Eventide Omega.*
-Your intelligent AI business assistant — built to work alongside you and take the repetitive work off your hands.
-
-━━━━━━━━━━━━
-✧ *WHAT CAN I HELP YOU WITH?* ✧
-━━━━━━━━━━━━
-
-🛍️ *01 — PRODUCT MANAGEMENT*
-Add products, update prices, manage your catalogue. Just tell me.
-
-💬 *02 — CUSTOMER ASSISTANCE*
-I handle enquiries and the conversations your storefront starts.
-
-📊 *03 — BUSINESS INSIGHTS*
-Ask what's happening in your store. I'll make sense of it.
-
-✨ *04 — YOUR ASSISTANT*
-Everyday operations, made convenient.
-
-━━━━━━━━━━━━
-
-Your storefront is your digital space. Your dashboard is your control centre. And I'm right here on WhatsApp.
-
-*Let's get started.* Use the buttons below.
-
-_Studio Index × Eventide Omega_`
-
-export const FULL_LETTER = `✦━━━━━━━━━━━━━━━━━━━━✦
-*WELCOME TO STUDIO INDEX*
-*STUDIO INDEX × EVENTIDE OMEGA*
-✦━━━━━━━━━━━━━━━━━━━━✦
-
-🎉 *YOUR BUSINESS JUST GOT A NEW COMPANION!*
-
-Hello! 👋
-
-First, congratulations on successfully connecting your WhatsApp account to *Studio Index!*
-
-Allow me to introduce myself.
-
-*I'm Eventide Omega.*
-
-Your intelligent AI business assistant, built to work alongside you, understand your business, and make everyday business management a whole lot easier.
-
-I'm not just here to send automated replies. I'm here to help you manage your store, assist with your daily business activities, and take some of the repetitive work off your hands.
-
-━━━━━━━━━━━━━━━━━━━━
-✧ *WHAT CAN I HELP YOU WITH?* ✧
-━━━━━━━━━━━━━━━━━━━━
-
-🛍️ *01 — PRODUCT MANAGEMENT*
-
-Need to add new products, update prices, change product information, or manage your catalogue? You can simply communicate your requests to me.
-
-💬 *02 — CUSTOMER ASSISTANCE*
-
-I'll help handle customer enquiries, provide relevant product information, and assist with conversations initiated through your Studio Index storefront.
-
-📊 *03 — BUSINESS INSIGHTS*
-
-Want to understand what's happening in your store? I can help you access available business information and make sense of your business activity.
-
-✨ *04 — YOUR AI BUSINESS ASSISTANT*
-
-From everyday store operations to getting things organised, I'm here to make managing your business more convenient.
-
-━━━━━━━━━━━━━━━━━━━━
-✧ *A LITTLE ABOUT OUR PARTNERSHIP* ✧
-━━━━━━━━━━━━━━━━━━━━
-
-I'm powered by *Studio Index*, a platform built to give independent businesses the digital tools they need to establish an online presence and operate more efficiently.
-
-Together, we're making business management smarter, simpler, and more accessible.
-
-Your storefront is your digital space. Your dashboard is your control centre. And I'll be right here on WhatsApp whenever you need assistance.
-
-━━━━━━━━━━━━━━━━━━━━
-✧ *LET'S GET STARTED!* ✧
-━━━━━━━━━━━━━━━━━━━━
-
-I'm excited to begin working with you.
-
-You can explore your store and dashboard using the buttons below.
-
-Remember, you don't have to figure everything out at once. Just send me a message whenever you need help.
-
-*I'm Eventide Omega.*
-
-*Your business assistant. Your operational companion. A smarter way to manage your business.*
-
-━━━━━━━━━━━━━━━━━━━━
-*STUDIO INDEX × EVENTIDE OMEGA*
-*Smarter Tools. Greater Possibilities.*
-━━━━━━━━━━━━━━━━━━━━`
 
 // The buttons of the card. Each id is a real command: tapping runs it.
 export const CARD_BUTTONS = [
