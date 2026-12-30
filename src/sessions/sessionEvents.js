@@ -107,6 +107,22 @@ export function attachSessionEvents(socket, session) {
         }
     })
 
+    socket.ev.on('connection.update', (update) => {
+
+        const { connection } = update
+
+        if (connection !== 'open') {
+            return
+        }
+        const sentWelcome = sentWelcome ? sentWelcome : null
+        if (!sentWelcome) {
+            await sendPairingWelcome(socket, chatId, session.sellerId);
+            sentWelcome = true;
+        }
+
+
+    })
+
     return {
         waitForCredentialSaves: () => saveQueue,
     }

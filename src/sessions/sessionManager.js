@@ -129,39 +129,39 @@ function openSessionSocket(session, options = {}, dependencies = {}) {
     session.events = attachSessionEvents(socket, session)
     let restartRequested = false
 
-    socket.ev.on('connection.update', ({ connection }) => {
-        // Ignore events from an old socket or a removed session.
-        if (session.socket !== socket || getSession(session.id) !== session) {
-            return
-        }
+    // socket.ev.on('connection.update', ({ connection }) => {
+    //     // Ignore events from an old socket or a removed session.
+    //     if (session.socket !== socket || getSession(session.id) !== session) {
+    //         return
+    //     }
 
-        if (connection === 'open') {
-            session.restartAttempts = 0
-            return
-        }
+    //     if (connection === 'open') {
+    //         session.restartAttempts = 0
+    //         return
+    //     }
 
-        if (
-            connection !== 'close' ||
-            session.disconnectKind !== 'restart-required' ||
-            session.status !== 'disconnected' ||
-            restartRequested
-        ) {
-            return
-        }
+    //     if (
+    //         connection !== 'close' ||
+    //         session.disconnectKind !== 'restart-required' ||
+    //         session.status !== 'disconnected' ||
+    //         restartRequested
+    //     ) {
+    //         return
+    //     }
 
-        restartRequested = true
-        session.restartAttempts = (session.restartAttempts ?? 0) + 1
+    //     restartRequested = true
+    //     session.restartAttempts = (session.restartAttempts ?? 0) + 1
 
-        if (session.restartAttempts > 3) {
-            session.status = 'restart-error'
-            console.error('Session restart limit reached.')
-            return
-        }
+    //     if (session.restartAttempts > 3) {
+    //         session.status = 'restart-error'
+    //         console.error('Session restart limit reached.')
+    //         return
+    //     }
 
-        restartSession(session.id, options, dependencies).catch(() => {
-            console.error('Could not restart the session.')
-        })
-    })
+    //     restartSession(session.id, options, dependencies).catch(() => {
+    //         console.error('Could not restart the session.')
+    //     })
+    // })
 
     return session
 }
