@@ -1,6 +1,8 @@
 import { runCommand } from "./commandHandler.ts";
 import { sendMessage } from "./sendMessage.ts";
 import { continueSudo } from "../modules/employees/employee.commands.ts";
+import { readTapId } from "./taps.ts";
+import { sendPairingWelcome } from "./welcome.ts";
 import { isAiPaused } from "../modules/stores/store.status.ts";
 
 const BOT_MARKER = '\u200B\u2060\u200C\u200D\u2063'
@@ -19,7 +21,16 @@ export async function handleMessage(
         return
     }
 
-    const text = message.message.conversation
+    // A tapped quick reply carries its id where text would be. Feeding that id
+    // in as the text means a tap runs exactly the same path as typing it.
+    const tapped = readTapId(message.message)
+
+    if (tapped) {
+        console.log('[msg] button tap', { chatId, id: tapped })
+    }
+
+    const text = tapped
+        ?? message.message.conversation
         ?? message.message.extendedTextMessage?.text
 
     const isChannel = chatId.endsWith('@newsletter')
@@ -95,6 +106,14 @@ export async function handleMessage(
     // session that was not loaded from bot_private.sessions never reaches a query.
     if (!session?.sellerId) {
         console.error('Refusing to run a command without a seller identity.')
+        return
+    }
+
+    // A way to see the greeting again while the words are still being written.
+    // Primary only: it is the owner's own message to read, not an employee tool.
+    if ((text === '.testwlc' || text === '.welcome') && session.role === 'primary') {
+        console.log('[msg] re-sending the pairing welcome', { chatId })
+        await sendPairingWelcome(socket, chatId, session.sellerId)
         return
     }
 

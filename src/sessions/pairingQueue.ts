@@ -7,6 +7,7 @@ import {
     findActiveSessionsBySeller,
 } from './session.repository.ts'
 import { endSession, startPairingSession } from './sessionManager.js'
+import { sendPairingWelcome } from '../messages/welcome.ts'
 
 if (
     !process.env.STUDIO_INDEX_SUPABASE_URL ||
@@ -151,6 +152,14 @@ async function handleRequest(row: WaitingRequest): Promise<void> {
                 paired.authorizationStatus = 'active'
 
                 await markConnected(row.id)
+
+                // The greeting is a courtesy, never a dependency. It runs after
+                // the pairing is already saved, and it cannot undo any of it.
+                try {
+                    await sendPairingWelcome(paired.socket, jid, row.seller_id)
+                } catch (error) {
+                    console.error('Could not send the pairing welcome.', error)
+                }
             },
         )
     } catch (error: any) {
