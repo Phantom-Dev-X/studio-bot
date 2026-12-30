@@ -8,14 +8,38 @@ import { findStoreLinks } from '../modules/stores/store.links.ts'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const CARD_PATH = path.join(here, '..', '..', 'assets', 'brand', 'pairing-card.jpg')
 
+// What a button means to us: a label and a place to go.
 interface LinkButton {
-    type: 'cta_url'
     text: string
     url: string
 }
 
+// What Baileys puts on the wire. A button with `name` + `buttonParamsJson` and
+// no `type` field is passed through untouched, which is how we reach a
+// parameter Baileys 7.3.1 does not know about yet (webview_interaction).
+interface NativeFlowButton {
+    name: 'cta_url'
+    buttonParamsJson: string
+}
+
+// webview_interaction asks WhatsApp to open the page inside WhatsApp instead of
+// handing it to the phone's browser. It is a request, not a command: WhatsApp
+// decides, and it currently reserves in-app browsing for high-volume business
+// numbers. Chrome remains the expected result on a personal number, and
+// WhatsApp Web always opens a normal browser. The pages must therefore work in
+// a plain browser first; the flag only changes where they *might* open.
+export function toNativeFlowButton(button: LinkButton): NativeFlowButton {
+    return {
+        name: 'cta_url',
+        buttonParamsJson: JSON.stringify({
+            display_text: button.text,
+            url: button.url,
+            webview_interaction: true,
+        }),
+    }
+}
+
 // One message: the picture, the welcome, the brand, and up to two link buttons.
-// The buttons open the seller's own pages inside WhatsApp's in-app browser.
 //
 // Everything is wrapped. A greeting is a courtesy — it must never be able to
 // make a pairing that already succeeded look broken.
@@ -32,19 +56,11 @@ export async function sendPairingWelcome(
     const buttons: LinkButton[] = []
 
     if (links?.storefront) {
-        buttons.push({
-            type: 'cta_url',
-            text: LINK_BUTTON_TEXT.storefront,
-            url: links.storefront,
-        })
+        buttons.push({ text: LINK_BUTTON_TEXT.storefront, url: links.storefront })
     }
 
     if (links?.dashboard) {
-        buttons.push({
-            type: 'cta_url',
-            text: LINK_BUTTON_TEXT.dashboard,
-            url: links.dashboard,
-        })
+        buttons.push({ text: LINK_BUTTON_TEXT.dashboard, url: links.dashboard })
     }
 
     const media = fs.existsSync(CARD_PATH) ? fs.readFileSync(CARD_PATH) : undefined
@@ -62,11 +78,16 @@ export async function sendPairingWelcome(
                     header: { image: media },
                     body: WELCOME_BODY,
                     footer: BOT.footer,
-                    nativeFlow: { buttons },
+                    nativeFlow: { buttons: buttons.map(toNativeFlowButton) },
                 },
             })
 
-            console.log('Pairing card sent.', { sellerId, buttons: buttons.length, bodyChars: WELCOME_BODY.length })
+            console.log('Pairing card sent.', {
+                sellerId,
+                buttons: buttons.length,
+                bodyChars: WELCOME_BODY.length,
+                webview: true,
+            })
             return
         } catch (error) {
             console.error('Card with link buttons failed, falling back.', error)
