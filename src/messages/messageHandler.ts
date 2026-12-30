@@ -3,6 +3,7 @@ import { sendMessage } from "./sendMessage.ts";
 import { continueSudo } from "../modules/employees/employee.commands.ts";
 import { readTapId } from "./taps.ts";
 import { sendPairingWelcome } from "./welcome.ts";
+import { sendTestCarousel } from "./carouselProbe.ts";
 import { isAiPaused } from "../modules/stores/store.status.ts";
 
 const BOT_MARKER = '\u200B\u2060\u200C\u200D\u2063'
@@ -114,6 +115,14 @@ export async function handleMessage(
     if ((text === '.testwlc' || text === '.welcome') && session.role === 'primary') {
         console.log('[msg] re-sending the pairing welcome', { chatId })
         await sendPairingWelcome(socket, chatId, session.sellerId)
+        return
+    }
+
+    // Throwaway probe: does a carousel render at all from this number? Primary
+    // only, and it sends nothing else, so it can be deleted in one commit.
+    if (text === '.testcarousel' && session.role === 'primary') {
+        console.log('[msg] carousel probe requested', { chatId })
+        await sendTestCarousel(socket, chatId)
         return
     }
 
